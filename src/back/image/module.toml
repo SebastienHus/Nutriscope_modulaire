@@ -1,0 +1,8 @@
+[module]
+name = "image"
+summary = "Classifieur d'images : photo → rayon et confiance (modèle Keras versionné dans le module)"
+origine = "collectif"
+kind = "bibliotheque"
+tp = [17]
+depends_on = ["donnees"]
+pythonpath = ["."]
