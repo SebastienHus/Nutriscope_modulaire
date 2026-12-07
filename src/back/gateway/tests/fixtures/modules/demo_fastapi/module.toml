@@ -11,3 +11,9 @@ url = "http://demo_fastapi:8000"
 health = "/health"
 native_errors = "json"
 openapi = "/openapi.json"
+
+[module.planned]
+"GET /api/v3/produits/{code}" = "La fiche v3, avec l'historique des prix"
+
+[module.partial]
+"GET /api/v2/produits/{code}" = "La marque n'est pas encore vérifiée"

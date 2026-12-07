@@ -5,3 +5,6 @@ summary = "Démo bibliothèque : du code importé par les autres, sans routes"
 origine = "collectif"
 kind = "bibliotheque"
 tp = [9, 12]
+
+[module.planned]
+"GET /analyses/{rayon}" = "L'analyse d'un rayon"

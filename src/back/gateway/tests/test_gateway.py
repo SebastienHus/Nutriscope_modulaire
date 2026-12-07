@@ -68,6 +68,33 @@ def test_library_is_listed_with_its_origin_but_never_routed(client):
     assert "bibliotheque" in response.json()["detail"]
 
 
+@pytest.mark.parametrize("url", [
+    "/api/demo_biblio/analyses/boissons",          # library: no app at all, the router answers
+    f"/api/demo_fastapi/api/v3/produits/{NUTELLA}",  # service: the module's 404 becomes a 501
+])
+def test_planned_route_answers_501_with_what_it_will_do(client, url):
+    # The front shows "pas encore implémenté" from the status alone, with no list of its own to keep.
+    response = client.get(url)
+    assert response.status_code == 501
+    assert response.json()["code"] == "not_implemented"
+    assert "Pas encore implémenté" in response.json()["detail"]
+
+
+def test_partial_route_answers_and_is_flagged(client):
+    response = client.get(f"/api/demo_fastapi/api/v2/produits/{NUTELLA}")
+    assert response.status_code == 200
+    assert response.headers["x-implementation"] == "partial"
+    assert client.get("/api/modules").json()["demo_fastapi"]["partial"]  # what is missing, for the banner
+
+
+def test_module_of_an_inactive_profile_is_not_loaded_at_all(client):
+    # Not "down" (which would make production "degraded"): simply absent.
+    assert "demo_vitrine" not in client.get("/api/modules").json()
+    assert "demo_vitrine" not in client.get("/api/health").json()["modules"]
+    with TestClient(create_app(mode="local", registry=read_manifests(FIXTURES, profiles={"demo"}))) as c:
+        assert c.get("/api/health").json()["modules"]["demo_vitrine"] == "ok"
+
+
 def test_health_summarizes_every_service(client):
     # demo_flask has /sante, demo_brut no health route at all: both must still be "ok".
     assert client.get("/api/health").json() == {"status": "ok", "modules": {m: "ok" for m in SERVICES}}

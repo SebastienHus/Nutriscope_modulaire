@@ -73,15 +73,43 @@ async def merged_openapi(base: dict, clients: dict[str, ModuleClient],
                     _common_errors(operation)
             spec["paths"][prefix + path] = operations
 
-    description = ["Toutes les routes passent par `/api/<module>/…`. Erreurs : toujours `{detail, code, module}`."]
+    _declared_routes(spec, modules)
+    description = ["Toutes les routes passent par `/api/<module>/…`. Erreurs : toujours `{detail, code, module}`.",
+                   "**(prévue)** : la route répond 501 `not_implemented` tant que le module ne la sert pas. "
+                   "**(partielle)** : elle répond, avec l'en-tête `X-Implementation: partial`."]
     not_routed = [f"{name} ({info.kind}, {info.origine or 'origine ?'})"
-                  for name, info in modules.items() if info.kind != "service"]
+                  for name, info in modules.items() if info.kind != "service" and not info.planned]
     if not_routed:
         description.append("Modules sans routes : " + ", ".join(not_routed) + ".")
     if unreachable:
         description.append("Modules absents de cette page : " + ", ".join(unreachable) + ".")
     spec["info"]["description"] = "\n\n".join(description)
     return spec
+
+
+def _declared_routes(spec: dict, modules: dict[str, ModuleInfo]) -> None:
+    """Planned routes get a minimal operation answering 501; partial ones get their limit in the summary."""
+    tags = {tag["name"] for tag in spec["tags"]}
+    for name, info in modules.items():
+        for route, note in info.planned.items():
+            method, path = route.split(" ", 1)
+            operations = spec["paths"].setdefault(f"/api/{name}{path}", {})
+            if method.lower() in operations:
+                continue  # the module already serves it: its own description wins
+            operations[method.lower()] = {
+                "tags": [name], "summary": f"(prévue) {note}", "operationId": f"{name}__planned_{method}{path}",
+                "parameters": [{"name": p, "in": "path", "required": True, "schema": {"type": "string"}}
+                               for p in re.findall(r"{(\w+)}", path)],
+                "responses": {"501": ERROR_RESPONSE},
+            }
+            if name not in tags:
+                spec["tags"].append({"name": name, "description": _tag_description(info)})
+                tags.add(name)
+        for route, note in info.partial.items():
+            method, path = route.split(" ", 1)
+            operation = spec["paths"].get(f"/api/{name}{path}", {}).get(method.lower())
+            if operation is not None:
+                operation["summary"] = f"(partielle) {operation.get('summary', '')} · manque : {note}"
 
 
 def _tag_description(info: ModuleInfo) -> str:

@@ -30,7 +30,7 @@ ROOT = MODULES_DIR.parents[1]
 HEALTH_CANDIDATES = ("/health", "/health/live", "/healthz", "/sante", "/status")
 UNKNOWN_PATH = "/__route_inconnue_du_recensement__"
 # Order of the keys in a written manifest: what is written by hand first, then what is detected.
-KEYS = ("name", "summary", "origine", "kind", "tp", "depends_on", "pythonpath", "entrypoint", "factory",
+KEYS = ("name", "summary", "origine", "kind", "profil", "tp", "depends_on", "pythonpath", "entrypoint", "factory",
         "framework", "interface", "url", "health", "ready", "native_errors", "openapi", "timeout", "routes")
 TO_REDO = {"collectif": "oui", "mixte": "en partie", "perso": "non"}
 HEADER = "# Complété par gateway.scan : les champs et commentaires écrits à la main sont conservés."
@@ -143,9 +143,14 @@ def write_manifest(folder: Path, values: dict) -> None:
     comments = hand_comments(path.read_text(encoding="utf-8")) if path.exists() else {}
     lines = [HEADER, *comments.get("", []), "[module]"]
     ordered = [key for key in KEYS if key in values] + [key for key in values if key not in KEYS]
+    tables = [key for key in ordered if isinstance(values[key], dict)]  # planned, partial: [module.<key>]
     for key in ordered:
-        lines += comments.get(key, [])
-        lines.append(f"{key} = {toml_value(values[key])}")
+        if key not in tables:
+            lines += comments.get(key, [])
+            lines.append(f"{key} = {toml_value(values[key])}")
+    for key in tables:
+        lines += ["", *comments.get(key, []), f"[module.{key}]"]
+        lines += [f"{toml_value(route)} = {toml_value(note)}" for route, note in values[key].items()]
     path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
@@ -160,6 +165,9 @@ def hand_comments(text: str) -> dict[str, list[str]]:
                 pending.append(stripped)
         elif stripped == "[module]":
             comments[""], pending = pending, []
+        elif match := re.fullmatch(r"\[module\.(\w+)\]", stripped):
+            if pending:
+                comments[match.group(1)], pending = pending, []
         elif match := re.match(r"(\w+)\s*=", stripped):
             if pending:
                 comments[match.group(1)], pending = pending, []

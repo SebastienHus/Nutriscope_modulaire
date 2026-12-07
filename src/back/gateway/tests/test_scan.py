@@ -34,7 +34,9 @@ def test_scan_keeps_hand_written_fields_and_lists_collective_modules_first(tmp_p
 
     manifest = tomllib.loads((modules / "demo_flask" / "module.toml").read_text(encoding="utf-8"))["module"]
     assert (manifest["origine"], manifest["pythonpath"]) == ("collectif", ["../.."])
+    rewritten = tomllib.loads((modules / "demo_fastapi" / "module.toml").read_text(encoding="utf-8"))["module"]
+    assert rewritten["planned"] and rewritten["partial"]  # route tables survive the rewrite
     assert "# Un dossier qui ne contient que son manifeste" in (modules / "demo_biblio" / "module.toml").read_text(encoding="utf-8")
     table = (tmp_path / "docs" / "modules.md").read_text(encoding="utf-8")
     rows = [line.split("|")[1].strip(" `") for line in table.splitlines() if line.startswith("| `")]
-    assert rows == ["demo_biblio", "demo_flask", "demo_brut", "demo_fastapi"]  # collectif, mixte, perso
+    assert rows == ["demo_biblio", "demo_flask", "demo_brut", "demo_fastapi", "demo_vitrine"]  # collectif, mixte, perso

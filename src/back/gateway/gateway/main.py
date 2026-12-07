@@ -10,7 +10,9 @@ On s'adapte aux modules, pas l'inverse :
 - leurs réponses réussies passent sans retouche : leur forme appartient au module et à sa version ;
 - une redirection sans préfixe est corrigée (en-tête Location) ;
 - un module sans route de santé est jugé vivant s'il répond ;
-- un module qui ne démarre pas (import, base absente…) est mis de côté : les autres servent quand même.
+- un module qui ne démarre pas (import, base absente…) est mis de côté : les autres servent quand même ;
+- une route PRÉVUE dans le manifeste (planned) répond 501 tant que le module ne la sert pas ;
+  une route PARTIELLE (partial) passe, marquée X-Implementation: partial.
 
 Supervision (TP 29) : /health (le routeur tourne), /ready (tous les services sont prêts, 503 sinon),
 /api/health (l'état de chaque module), /api/modules (la liste, avec l'origine de chaque module).
@@ -112,7 +114,8 @@ def create_app(mode: str | None = None, registry: dict[str, ModuleInfo] | None =
             state = "chargé"
         return {"kind": info.kind, "origine": info.origine, "tp": list(info.tp), "summary": info.summary,
                 "framework": info.framework or None, "mode": mode, "state": state,
-                "health": info.health or None, "depends_on": list(info.depends_on)}
+                "health": info.health or None, "depends_on": list(info.depends_on),
+                "planned": info.planned, "partial": info.partial}
 
     async def service_states(ready_route: bool) -> dict[str, str]:
         states = {name: await probe(client, ready_route) for name, client in clients.items()}
@@ -122,9 +125,11 @@ def create_app(mode: str | None = None, registry: dict[str, ModuleInfo] | None =
     # Hidden from Swagger: the real module routes are listed there instead.
     @app.api_route("/api/{module}/{path:path}", methods=METHODS, include_in_schema=False)
     async def forward(module: str, path: str, request: Request) -> Response:
+        info = modules.get(module)
+        status, note = info.route_status(request.method, "/" + path) if info else ("", "")
         client = clients.get(module)
         if client is None:
-            return unreachable(module)
+            return not_implemented(module, note) if status == "planned" else unreachable(module)
 
         url = "/" + path + (f"?{request.url.query}" if request.url.query else "")
         headers = {k: v for k, v in request.headers.items() if k.lower() not in HOP_HEADERS}
@@ -137,6 +142,8 @@ def create_app(mode: str | None = None, registry: dict[str, ModuleInfo] | None =
             return JSONResponse(error_body(503, f"Module {module} injoignable", module), status_code=503)
         trace = {"X-Module": module, "X-Process-Time-Ms": f"{(time.perf_counter() - start) * 1000:.1f}"}
 
+        if status == "planned" and reply.status_code in (404, 405):
+            return not_implemented(module, note)  # declared in the manifest, not served by the module yet
         if reply.status_code >= 400:
             detail = extract_detail(reply.status_code, reply.headers.get("content-type", ""), reply.content)
             return JSONResponse(error_body(reply.status_code, detail, module), status_code=reply.status_code, headers=trace)
@@ -145,7 +152,13 @@ def create_app(mode: str | None = None, registry: dict[str, ModuleInfo] | None =
         if "location" in out_headers:
             out_headers["location"] = prefix_location(out_headers["location"], module, client.base_url)
         out_headers.update(trace)
+        if status == "partial":
+            out_headers["X-Implementation"] = "partial"  # what is missing: /api/modules → partial
         return Response(content=reply.content, status_code=reply.status_code, headers=out_headers)
+
+    def not_implemented(module: str, note: str) -> JSONResponse:
+        return JSONResponse(error_body(501, f"Pas encore implémenté : {note}", module), status_code=501,
+                            headers={"X-Module": module, "X-Implementation": "planned"})
 
     def unreachable(module: str) -> JSONResponse:
         if module in failed:

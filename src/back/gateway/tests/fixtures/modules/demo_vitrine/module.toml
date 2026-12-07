@@ -1,0 +1,10 @@
+# Chargé seulement si GATEWAY_PROFILS contient demo (comme le labo).
+[module]
+name = "demo_vitrine"
+summary = "Démo de profil : une vitrine absente en production"
+origine = "perso"
+kind = "service"
+profil = "demo"
+pythonpath = ["../.."]
+entrypoint = "modules.demo_brut.app:app"
+interface = "asgi"

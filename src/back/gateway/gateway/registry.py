@@ -13,9 +13,10 @@ Une bibliothèque ou un job est seulement listé (/api/modules, docs/modules.md)
 
 import importlib
 import os
+import re
 import sys
 import tomllib
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 MODULES_DIR = Path(__file__).resolve().parents[2]  # src/back/
@@ -41,6 +42,30 @@ class ModuleInfo:
     summary: str = ""
     pythonpath: tuple[Path, ...] = ()  # folders added to sys.path, resolved from the module folder
     depends_on: tuple[str, ...] = ()   # other modules whose code this one imports
+    profil: str = ""       # "" = always loaded; "demo" = only when GATEWAY_PROFILS contains demo
+    # "POST /predictions" → what it will do. The router answers 501 until the module serves it.
+    planned: dict[str, str] = field(default_factory=dict)
+    # "POST /etiquettes" → what is missing. The answer passes, flagged X-Implementation: partial.
+    partial: dict[str, str] = field(default_factory=dict)
+
+    def route_status(self, method: str, path: str) -> tuple[str, str]:
+        """('planned' | 'partial' | '', note) for a request to this module."""
+        for status, routes in (("planned", self.planned), ("partial", self.partial)):
+            for route, note in routes.items():
+                route_method, template = route.split(" ", 1)
+                if route_method == method and _matches(template, path):
+                    return status, note
+        return "", ""
+
+
+def _matches(template: str, path: str) -> bool:
+    """'/predictions/{code}' matches '/predictions/3017620422003'."""
+    pattern = re.sub(r"\\{\w+\\}", "[^/]+", re.escape(template.rstrip("/")))
+    return re.fullmatch(pattern, path.rstrip("/")) is not None
+
+
+def active_profiles() -> set[str]:
+    return {p.strip() for p in os.getenv("GATEWAY_PROFILS", "").split(",") if p.strip()}
 
 
 def read_manifest(manifest: Path) -> ModuleInfo:
@@ -70,13 +95,23 @@ def read_manifest(manifest: Path) -> ModuleInfo:
         summary=data.get("summary", ""),
         pythonpath=tuple((folder / p).resolve() for p in data.get("pythonpath", ["."])),
         depends_on=tuple(data.get("depends_on", [])),
+        profil=data.get("profil", ""),
+        planned=dict(data.get("planned", {})),
+        partial=dict(data.get("partial", {})),
     )
 
 
-def read_manifests(modules_dir: Path = MODULES_DIR) -> dict[str, ModuleInfo]:
+def read_manifests(modules_dir: Path = MODULES_DIR, profiles: set[str] | None = None) -> dict[str, ModuleInfo]:
+    """
+    Every module whose profile is active. A module with a profile ("demo") that is not active
+    is not loaded at all: absent from /api/modules and /api/health rather than "down".
+    """
+    profiles = active_profiles() if profiles is None else profiles
     registry = {}
     for manifest in sorted(modules_dir.glob("*/module.toml")):
         info = read_manifest(manifest)
+        if info.profil and info.profil not in profiles:
+            continue
         registry[info.name] = info
     return registry
 
