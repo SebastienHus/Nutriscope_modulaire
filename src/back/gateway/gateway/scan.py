@@ -33,6 +33,7 @@ UNKNOWN_PATH = "/__route_inconnue_du_recensement__"
 KEYS = ("name", "summary", "origine", "kind", "tp", "depends_on", "pythonpath", "entrypoint", "factory",
         "framework", "interface", "url", "health", "ready", "native_errors", "openapi", "timeout", "routes")
 TO_REDO = {"collectif": "oui", "mixte": "en partie", "perso": "non"}
+HEADER = "# Complété par gateway.scan : les champs et commentaires écrits à la main sont conservés."
 
 
 def detect(app) -> tuple[str, str, list[tuple[str, str]] | None]:
@@ -137,10 +138,31 @@ def toml_value(value) -> str:
 
 
 def write_manifest(folder: Path, values: dict) -> None:
-    lines = ["# Complété par gateway.scan : les champs écrits à la main sont conservés.", "[module]"]
+    path = folder / "module.toml"
+    comments = hand_comments(path.read_text(encoding="utf-8")) if path.exists() else {}
+    lines = [HEADER, *comments.get("", []), "[module]"]
     ordered = [key for key in KEYS if key in values] + [key for key in values if key not in KEYS]
-    lines += [f"{key} = {toml_value(values[key])}" for key in ordered]
-    (folder / "module.toml").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    for key in ordered:
+        lines += comments.get(key, [])
+        lines.append(f"{key} = {toml_value(values[key])}")
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+
+
+def hand_comments(text: str) -> dict[str, list[str]]:
+    """Comments written by hand, attached to the key that follows them ("" = before [module])."""
+    comments: dict[str, list[str]] = {}
+    pending: list[str] = []
+    for line in text.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("#"):
+            if stripped != HEADER:
+                pending.append(stripped)
+        elif stripped == "[module]":
+            comments[""], pending = pending, []
+        elif match := re.match(r"(\w+)\s*=", stripped):
+            if pending:
+                comments[match.group(1)], pending = pending, []
+    return comments
 
 
 def routes_markdown(results: list[tuple[dict, list | None]]) -> str:
@@ -196,10 +218,10 @@ def main(modules_dir: Path = MODULES_DIR, docs_dir: Path = ROOT / "docs") -> Non
         detail = "" if routes is None else f" {values['framework']:<8} santé={values['health'] or '-'} routes={len(routes)}"
         print(f"{values['name']:<14} {values.get('kind', 'service'):<12}{detail}")
     docs_dir.mkdir(exist_ok=True)
-    (docs_dir / "routes.md").write_text(routes_markdown(results), encoding="utf-8")
+    (docs_dir / "routes.md").write_text(routes_markdown(results), encoding="utf-8", newline="\n")
     registry = {info.name: info for info in (read_manifest(m) for m in sorted(modules_dir.glob("*/module.toml")))}
-    (docs_dir / "modules.md").write_text(modules_markdown(registry), encoding="utf-8")
-    print(f"→ {docs_dir / 'routes.md'}\n→ {docs_dir / 'modules.md'}")
+    (docs_dir / "modules.md").write_text(modules_markdown(registry), encoding="utf-8", newline="\n")
+    print(f"-> {docs_dir / 'routes.md'}\n-> {docs_dir / 'modules.md'}")
 
 
 if __name__ == "__main__":
