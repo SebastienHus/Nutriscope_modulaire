@@ -1,0 +1,38 @@
+# ============================================================
+#  NutriScope modulaire : la stack Docker se construit ici, service par service (TP 25).
+#  Pour l'instant : la base PostgreSQL du catalogue, lue par le module produits.
+#
+#    docker compose up -d db
+#    .venv/Scripts/python -m nutriscope.pipeline load_database --full     (la recharge depuis data/)
+#
+#  Mot de passe : secrets/db_password.txt (ignoré par git), monté en secret Docker.
+#  Port 5433 côté machine : le 5432 est pris par un PostgreSQL Windows (POSTGRES_PORT=5433 dans .env).
+# ============================================================
+name: nutriscope-modulaire
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: nutriscope
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_password
+    ports:
+      - "127.0.0.1:5433:5432"     # joignable depuis la machine seulement
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    # Mémoire partagée des requêtes parallèles : 64 Mo par défaut, trop juste pour 1 M de produits
+    shm_size: 256mb
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d nutriscope"]
+      interval: 5s
+      retries: 10
+
+secrets:
+  db_password:
+    file: ./secrets/db_password.txt
+
+volumes:
+  pgdata:
