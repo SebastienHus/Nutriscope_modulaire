@@ -5,4 +5,5 @@ origine = "collectif"
 kind = "bibliotheque"
 tp = [16]
 depends_on = ["donnees"]
-pythonpath = ["."]
+# tests : test_substitutes_tool (module assistant) importe des lignes de test_substitution
+pythonpath = [".", "tests"]
