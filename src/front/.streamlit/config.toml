@@ -1,0 +1,13 @@
+# Le thème de la page de chat du TP 18 (src/nutriscope/web/index.html) :
+# vert pour les boutons et les liens, fond crème, vert clair pour les zones secondaires.
+# Les bulles du chat (orange pour l'utilisateur) sont en CSS, dans ui.py.
+[theme]
+base = "light"
+primaryColor = "#2e7d32"
+backgroundColor = "#fffaf0"
+secondaryBackgroundColor = "#e8f5e9"
+textColor = "#2b2b2b"
+font = "sans serif"
+
+[browser]
+gatherUsageStats = false
