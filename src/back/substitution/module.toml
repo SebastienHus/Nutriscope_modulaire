@@ -1,0 +1,8 @@
+[module]
+name = "substitution"
+summary = "Segmentation du catalogue et moteur de substitution"
+origine = "collectif"
+kind = "bibliotheque"
+tp = [16]
+depends_on = ["donnees"]
+pythonpath = ["."]
