@@ -1,3 +1,4 @@
+# Complété par gateway.scan : les champs et commentaires écrits à la main sont conservés.
 # Vitrine des notebooks (FICHE_MODULE_LABO.md) : chargée seulement avec GATEWAY_PROFILS=demo.
 [module]
 name = "labo"
@@ -8,3 +9,9 @@ profil = "demo"
 tp = [29]
 pythonpath = ["."]
 entrypoint = "labo.app:app"
+framework = "fastapi"
+interface = "asgi"
+url = "http://labo:8000"
+health = "/health"
+native_errors = "json"
+openapi = "/openapi.json"

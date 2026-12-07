@@ -10,6 +10,17 @@ Framework : fastapi · santé : aucune (vivant s'il répond) · erreurs natives 
 |---|---|---|
 | POST | `/api/chat` | `/api/chat/api/chat` |
 
+## labo
+
+Framework : fastapi · santé : /health · erreurs natives : json
+
+| Méthodes | Chemin dans le module | Adresse via le routeur |
+|---|---|---|
+| GET | `/health` | `/api/labo/health` |
+| GET | `/chapitres` | `/api/labo/chapitres` |
+| GET | `/chapitres/{chapitre}/etapes/{etape}` | `/api/labo/chapitres/{chapitre}/etapes/{etape}` |
+| GET | `/figures/{chapitre}/{n}` | `/api/labo/figures/{chapitre}/{n}` |
+
 ## produits
 
 Framework : fastapi · santé : /health/live · erreurs natives : json
