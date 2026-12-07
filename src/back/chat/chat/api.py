@@ -1,14 +1,14 @@
 """
 API web de l'assistant : sert la page de chat et la route qu'elle appelle.
 
-    GET  /          → src/nutriscope/web/index.html
+    GET  /          → chat/web/index.html
     POST /api/chat  → {"question": "..."}  renvoie  {"reponse": "...", "outils": [...]}
 
 `reponse` est le seul champ lu par la page ; `outils` (appels et résultats) est en plus,
 pour vérifier d'où vient chaque chiffre. La page et l'API sont servies par la même origine :
 pas de CORS à configurer.
 
-Lancement : python -m nutriscope.assistant   (puis http://localhost:8000)
+Lancement : python -m chat   (puis http://localhost:8000)
 """
 
 from contextlib import asynccontextmanager
@@ -23,7 +23,7 @@ from .agent import Assistant
 from .catalog import Catalog
 from .guardrails import MAX_QUESTION_CHARS
 
-WEB_PAGE = Path(__file__).resolve().parents[1] / "web" / "index.html"
+WEB_PAGE = Path(__file__).resolve().parent / "web" / "index.html"
 
 # Créé une seule fois, au démarrage (lifespan), puis partagé par toutes les requêtes :
 # recharger le million de produits à chaque question coûterait ~1 s pour rien.

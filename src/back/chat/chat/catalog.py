@@ -23,7 +23,7 @@ from pathlib import Path
 
 import duckdb
 
-from ..options import DATA_PATH, SHARED_DATA_PATH
+from nutriscope.options import DATA_PATH, SHARED_DATA_PATH
 
 CATALOG_ENV = "NUTRISCOPE_CATALOGUE"
 FULL_CLEAN_DIR = DATA_PATH / "en-openfoodfacts-org-products" / "clean"

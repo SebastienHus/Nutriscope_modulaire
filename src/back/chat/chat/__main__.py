@@ -1,5 +1,5 @@
 """
-Point d'entrée : `python -m nutriscope.assistant [question]`.
+Point d'entrée : `python -m chat [question]`.
 
 Sans argument, lance le serveur web ; avec une question, y répond dans le terminal et
 affiche la trace (appels d'outil, résultats, latence, tokens) pour voir la boucle tourner.
@@ -17,7 +17,7 @@ from .catalog import Catalog
 def main() -> None:
     if len(sys.argv) == 1:
         # Une seule adresse locale : l'assistant n'est pas exposé au reste du réseau
-        uvicorn.run("nutriscope.assistant.api:app", host="127.0.0.1", port=8000)
+        uvicorn.run("chat.api:app", host="127.0.0.1", port=8000)
         return
 
     catalog = Catalog()

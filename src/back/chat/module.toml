@@ -1,0 +1,10 @@
+[module]
+name = "chat"
+summary = "Mon assistant : catalogue DuckDB, outil chercher_produit, garde-fous, page de chat et POST /api/chat"
+origine = "perso"
+kind = "service"
+tp = [18]
+depends_on = ["donnees"]
+pythonpath = ["."]
+entrypoint = "chat.api:app"
+timeout = 120

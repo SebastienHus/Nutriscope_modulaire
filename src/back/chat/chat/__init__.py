@@ -9,8 +9,8 @@ Modules, du plus bas au plus haut :
 - `agent` : la boucle bornée modèle ⇄ outils ;
 - `api` : la page de chat et la route `POST /api/chat`.
 
-    python -m nutriscope.assistant                      # serveur web, http://localhost:8000
-    python -m nutriscope.assistant "Nutri-Score du Nutella ?"   # une question, avec la trace
+    python -m chat                      # serveur web, http://localhost:8000
+    python -m chat "Nutri-Score du Nutella ?"   # une question, avec la trace
 
 Données : © Open Food Facts contributors — ODbL.
 """

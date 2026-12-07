@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 
 from dotenv import load_dotenv
 
-from ..options import ROOT_PATH
+from nutriscope.options import ROOT_PATH
 
 OLLAMA_BASE_URL = "http://localhost:11434/v1"
 OLLAMA_DEFAULT_MODEL = "qwen3:8b"

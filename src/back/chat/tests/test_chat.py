@@ -18,11 +18,11 @@ import openai
 import pandas as pd
 import pytest
 
-from nutriscope.assistant.agent import MAX_CALLS_PER_ROUND, MAX_TOOL_ROUNDS, Assistant
-from nutriscope.assistant.catalog import NUTRIENTS, Catalog
-from nutriscope.assistant.config import LLMConfig
-from nutriscope.assistant.guardrails import MEDICAL_CASES, MEDICAL_REFUSALS, check_question, unsourced_numbers
-from nutriscope.assistant.tools import execute_tool, parse_arguments, search_product
+from chat.agent import MAX_CALLS_PER_ROUND, MAX_TOOL_ROUNDS, Assistant
+from chat.catalog import NUTRIENTS, Catalog
+from chat.config import LLMConfig
+from chat.guardrails import MEDICAL_CASES, MEDICAL_REFUSALS, check_question, unsourced_numbers
+from chat.tools import execute_tool, parse_arguments, search_product
 
 
 def product(code, name, grade, **values):
