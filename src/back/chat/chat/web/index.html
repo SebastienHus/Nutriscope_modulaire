@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NutriScope — Assistant</title>
+  <style>
+    :root {
+      --vert: #2e7d32;
+      --vert-clair: #e8f5e9;
+      --orange: #f57c00;
+      --creme: #fffaf0;
+      --texte: #2b2b2b;
+      --gris: #8a8a8a;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: var(--creme);
+      color: var(--texte);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    header {
+      background: var(--vert);
+      color: white;
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+    }
+    header h1 { margin: 0; font-size: 1.3rem; }
+    header span { font-size: .9rem; opacity: .85; }
+
+    #fil {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: .8rem;
+      max-width: 800px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .bulle {
+      max-width: 75%;
+      padding: .7rem 1rem;
+      border-radius: 1rem;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+    .bulle.utilisateur {
+      align-self: flex-end;
+      background: var(--orange);
+      color: white;
+      border-bottom-right-radius: .25rem;
+    }
+    .bulle.assistant {
+      align-self: flex-start;
+      background: var(--vert-clair);
+      border: 1px solid #c8e6c9;
+      border-bottom-left-radius: .25rem;
+    }
+    .bulle.erreur {
+      align-self: flex-start;
+      background: #fdecea;
+      border: 1px solid #f5c2c0;
+      color: #b71c1c;
+    }
+    .bulle.attente { color: var(--gris); font-style: italic; }
+
+    form {
+      display: flex;
+      gap: .5rem;
+      padding: 1rem 1.5rem;
+      background: white;
+      border-top: 3px solid var(--vert-clair);
+      max-width: 800px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    input {
+      flex: 1;
+      padding: .75rem 1rem;
+      border: 2px solid #c8e6c9;
+      border-radius: 2rem;
+      font-size: 1rem;
+      outline: none;
+    }
+    input:focus { border-color: var(--vert); }
+    button {
+      padding: .75rem 1.4rem;
+      background: var(--vert);
+      color: white;
+      border: none;
+      border-radius: 2rem;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    button:hover { background: #1b5e20; }
+    button:disabled { background: var(--gris); cursor: wait; }
+
+    footer {
+      text-align: center;
+      font-size: .75rem;
+      color: var(--gris);
+      padding: .4rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🥗 NutriScope</h1>
+    <span>Votre assistant alimentation</span>
+  </header>
+
+  <main id="fil">
+    <div class="bulle assistant">Bonjour ! Posez-moi une question sur un produit : Nutri-Score, valeurs nutritionnelles, comparaison…</div>
+  </main>
+
+  <form id="formulaire">
+    <input id="question" type="text" placeholder="Ex. : Quel est le Nutri-Score du Nutella ?" autocomplete="off" required>
+    <button type="submit">Envoyer</button>
+  </form>
+
+  <footer>Données issues d'Open Food Facts — licence ODbL</footer>
+
+  <script>
+    // Endpoint du backend qui exécute la boucle d'appel d'outils
+    const URL_API = "/api/chat";
+
+    const fil = document.getElementById("fil");
+    const formulaire = document.getElementById("formulaire");
+    const champ = document.getElementById("question");
+    const bouton = formulaire.querySelector("button");
+
+    function ajouterBulle(texte, classe) {
+      const bulle = document.createElement("div");
+      bulle.className = "bulle " + classe;
+      bulle.textContent = texte;  // textContent : pas d'injection HTML depuis la réponse du modèle
+      fil.appendChild(bulle);
+      fil.scrollTop = fil.scrollHeight;
+      return bulle;
+    }
+
+    formulaire.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const question = champ.value.trim();
+      if (!question) return;
+
+      ajouterBulle(question, "utilisateur");
+      champ.value = "";
+      bouton.disabled = true;
+      const attente = ajouterBulle("L'assistant réfléchit…", "assistant attente");
+
+      try {
+        const rep = await fetch(URL_API, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question }),
+        });
+        if (!rep.ok) throw new Error("Erreur serveur (" + rep.status + ")");
+        const donnees = await rep.json();
+        attente.remove();
+        ajouterBulle(donnees.reponse, "assistant");
+      } catch (err) {
+        attente.remove();
+        ajouterBulle("Impossible de joindre l'assistant : " + err.message, "erreur");
+      } finally {
+        bouton.disabled = false;
+        champ.focus();
+      }
+    });
+  </script>
+</body>
+</html>
