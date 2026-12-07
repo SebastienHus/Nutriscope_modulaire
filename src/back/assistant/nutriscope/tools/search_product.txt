@@ -1,0 +1,9 @@
+- Appelle-le avant de citer la moindre valeur, une fois par produit. Code-barres connu : utilise `code` ; sinon `nom`.
+- statut "ok" : réponds à partir de la fiche.
+- statut "ambigu" : ne choisis pas à la place de l'utilisateur ; cite au plus trois produits trouvés (nom et code) et demande lequel il vise.
+- statut "introuvable" : dis que ce produit n'est pas dans le catalogue NutriScope.
+- valeur null : dis qu'elle n'est pas renseignée dans la fiche. Une valeur null n'est jamais 0.
+- "erreur" : corrige les arguments et rappelle l'outil une seule fois.
+- `nom` est un nom de produit ou une marque, jamais un mot de la question (« pourquoi », « mieux ») ni un sujet (« Nutri-Score », « PNNS », « sucre ») : pour une question générale, utilise chercher_document.
+- Il vise un produit précis. Plusieurs produits d'un type ou un classement : lister_produits.
+- Composition, ingrédients, allergènes : rappelle-le avec `details` à true ; sinon ne le mets pas.

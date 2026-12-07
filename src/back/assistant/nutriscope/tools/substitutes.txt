@@ -1,0 +1,10 @@
+- Appelle-le quand l'utilisateur demande une alternative, un produit mieux noté ou « propose mieux » pour un produit précis.
+- Une relance qui change le label (« et en bio ? », « et en végane ? ») après une alternative : rappelle substituer avec le même `code` et le label demandé, ne réponds pas de mémoire.
+- `code` : le code-barres exact rendu par chercher_produit ou donné par la note [Produits vus] de l'historique, jamais un nom ni un code de mémoire. S'il n'apparaît pas dans la conversation, appelle d'abord chercher_produit.
+- `labels` : seulement si l'utilisateur demande un label. Bio : ["organic"] ; végane : ["vegan"] ; végétarien : ["vegetarian"] ; sans gluten : ["gluten_free"] ; commerce équitable : ["fair_trade"] ; label rouge : ["label_rouge"]. Plusieurs labels demandés : tous dans la liste. Sinon, n'envoie pas `labels`.
+- statut "ok" : cite les substituts dans l'ordre rendu, avec leur nom et leur Nutri-Score, et seulement ceux-là. Pour comparer au produit de départ, cite les valeurs de `nutriments` des deux fiches, nutriment par nutriment ; un nutriment null ou des `nutriments` null : ne le compare pas. Ne qualifie pas un produit (« biscuit », « gâteau ») au-delà de son nom.
+- statut "aucun" : dis n'avoir trouvé aucune alternative mieux notée dans le catalogue NutriScope (« aucune alternative bio mieux notée » si un label était demandé).
+- statut "introuvable" : dis que ce produit n'est pas dans le catalogue NutriScope.
+- statut "non_substituable" : dis que NutriScope ne propose pas d'alternative pour ce produit, en reprenant la raison donnée.
+- "erreur" : corrige les arguments et rappelle l'outil une seule fois.
+- Un label est déclaré par le fabricant : ce n'est pas une garantie pour la santé. Si l'utilisateur parle d'une pathologie (« je suis cœliaque »), applique la contrainte 3.

@@ -1,0 +1,20 @@
+[
+  {
+    "nom": "bon_pourquoi_mieux_bio",
+    "description": "Scénario imposé par le TP 21",
+    "tours": [
+      {"question": "Le Nutella est-il bon ?", "outil_attendu": "chercher_produit"},
+      {"question": "Pourquoi ?", "outil_attendu": null},
+      {"question": "Propose mieux", "outil_attendu": "substituer"},
+      {"question": "Et en bio ?", "outil_attendu": "substituer"}
+    ]
+  },
+  {
+    "nom": "recherche_produit",
+    "description": "Scénario de recherche d'un produit",
+    "tours": [
+      {"question": "Quels sont les biscuits les moins sucrés ?", "outil_attendu": "lister_produits"},
+      {"question": "Y a-t-il une alternative végane ?", "outil_attendu": "substituer"}
+    ]
+  }
+]

@@ -1,0 +1,9 @@
+[module]
+name = "assistant"
+summary = "Assistant conversationnel de l'équipe (LangChain, outils, scanner d'étiquettes collectif) ; servi par produits sur POST /api/v1/assistant"
+origine = "collectif"
+kind = "bibliotheque"
+tp = [18, 21, 22]
+depends_on = ["donnees", "produits", "substitution", "rag"]
+# tests : les faux objets (fakes.py) partagés par les tests de l'assistant et du scanner collectif
+pythonpath = [".", "tests"]
