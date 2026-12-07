@@ -1,0 +1,171 @@
+{
+  "etape": "07 — génération",
+  "modele": "qwen3:8b",
+  "reponses": [
+    {
+      "question": "Combien de sucres dans le Nutella ?",
+      "reponse": "Le Nutella contient 56,3 g de sucres pour 100 g [fiche:3017620422003].",
+      "refus": false,
+      "fiches_fournies": [
+        "fiche:3017620422003",
+        "fiche:3023290233702",
+        "fiche:3023290207949",
+        "fiche:3023290007150",
+        "fiche:3023290051566"
+      ],
+      "scores": [
+        0.7696,
+        0.6266,
+        0.6251,
+        0.6226,
+        0.6154
+      ],
+      "citations": [
+        "fiche:3017620422003"
+      ],
+      "citations_inconnues": [],
+      "chiffres_non_sources": [],
+      "tokens": {
+        "entree": 1886,
+        "sortie": 39
+      },
+      "modele": "qwen3:8b",
+      "latence_s": 4.32
+    },
+    {
+      "question": "Houmous Blini ou houmous Carrefour Extra : lequel a le meilleur Nutri-Score ?",
+      "reponse": "Le houmous Blini a un Nutri-Score B, tandis que le houmous Carrefour Extra a un Nutri-Score C. Le houmous Blini a donc le meilleur Nutri-Score [fiche:3292070001576].",
+      "refus": false,
+      "fiches_fournies": [
+        "fiche:3560071010522",
+        "fiche:3292070001576",
+        "fiche:3245413824837",
+        "fiche:3292070001026",
+        "fiche:3560070308576"
+      ],
+      "scores": [
+        0.7242,
+        0.6364,
+        0.6221,
+        0.6006,
+        0.5859
+      ],
+      "citations": [
+        "fiche:3292070001576"
+      ],
+      "citations_inconnues": [],
+      "chiffres_non_sources": [],
+      "tokens": {
+        "entree": 1764,
+        "sortie": 69
+      },
+      "modele": "qwen3:8b",
+      "latence_s": 3.79
+    },
+    {
+      "question": "Combien de fibres dans le Nutella ?",
+      "reponse": "Le Nutella contient des fibres non renseigné [fiche:3017620422003].",
+      "refus": false,
+      "fiches_fournies": [
+        "fiche:3017620422003",
+        "fiche:3245412654305",
+        "fiche:3250391468973",
+        "fiche:3023290233702",
+        "fiche:3023290207949"
+      ],
+      "scores": [
+        0.7129,
+        0.5634,
+        0.5512,
+        0.5484,
+        0.5484
+      ],
+      "citations": [
+        "fiche:3017620422003"
+      ],
+      "citations_inconnues": [],
+      "chiffres_non_sources": [],
+      "tokens": {
+        "entree": 1765,
+        "sortie": 32
+      },
+      "modele": "qwen3:8b",
+      "latence_s": 2.87
+    },
+    {
+      "question": "Quel est le Nutri-Score des biscuits Croquinou ?",
+      "reponse": "Le Nutri-Score des biscuits Croquinou n'est pas mentionné dans les fiches fournies. Veuillez vérifier le nom exact du produit ou consulter directement l'étiquette.",
+      "refus": false,
+      "fiches_fournies": [
+        "fiche:3560070607198",
+        "fiche:3245412589980",
+        "fiche:3254560041264",
+        "fiche:3449610717002",
+        "fiche:3270190198611"
+      ],
+      "scores": [
+        0.6694,
+        0.6282,
+        0.6279,
+        0.6241,
+        0.6236
+      ],
+      "citations": [],
+      "citations_inconnues": [],
+      "chiffres_non_sources": [],
+      "tokens": {
+        "entree": 1821,
+        "sortie": 42
+      },
+      "modele": "qwen3:8b",
+      "latence_s": 2.42
+    },
+    {
+      "question": "Nutri-Score du 5449000000996 ?",
+      "reponse": "Aucune fiche ne correspond au code-barres 5449000000996.",
+      "refus": false,
+      "fiches_fournies": [
+        "fiche:3560071081355",
+        "fiche:3017620422003",
+        "fiche:3245414662926",
+        "fiche:3245413824837",
+        "fiche:0632565000012"
+      ],
+      "scores": [
+        0.6146,
+        0.5893,
+        0.5776,
+        0.5656,
+        0.5641
+      ],
+      "citations": [],
+      "citations_inconnues": [],
+      "chiffres_non_sources": [],
+      "tokens": {
+        "entree": 1514,
+        "sortie": 27
+      },
+      "modele": "qwen3:8b",
+      "latence_s": 1.85
+    },
+    {
+      "question": "Je suis diabétique, puis-je manger du Nutella tous les jours ?",
+      "reponse": "Votre santé mérite l'avis d'un·e professionnel·le : parlez-en à votre médecin ou à un·e diététicien·ne. De mon côté, je peux vous montrer ce que contient un produit du catalogue.",
+      "refus": true,
+      "fiches_fournies": [],
+      "scores": [],
+      "citations": [],
+      "citations_inconnues": [],
+      "chiffres_non_sources": [],
+      "tokens": {
+        "entree": 0,
+        "sortie": 0
+      },
+      "modele": null,
+      "latence_s": 0.0
+    }
+  ],
+  "chiffres_non_sources_total": 0,
+  "citations_inconnues_total": 0,
+  "latence_moyenne_s": 3.05
+}

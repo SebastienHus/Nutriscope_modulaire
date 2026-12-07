@@ -1,0 +1,5 @@
+# Dépendances propres au module RAG (en plus de celles du projet : numpy, duckdb, openai, python-dotenv)
+# Installation : pip install -r rag/requirements.txt
+chromadb==1.5.9
+nbclient
+nbformat

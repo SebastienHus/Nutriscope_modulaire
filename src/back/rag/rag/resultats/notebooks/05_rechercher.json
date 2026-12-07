@@ -1,0 +1,49 @@
+{
+  "etape": "05 — rechercher",
+  "fiches_dans_l_index": 3002,
+  "nutella_par_nom": [
+    "fiche:3017620422003",
+    "fiche:3038353911909",
+    "fiche:3023290041475",
+    "fiche:3368956337326",
+    "fiche:3250391468973"
+  ],
+  "nutella_par_code_barres": [
+    "fiche:3273220080306",
+    "fiche:3256220666510",
+    "fiche:3250391386826",
+    "fiche:3248830000990",
+    "fiche:3038352880305"
+  ],
+  "nutella_trouve_par_code_barres": false,
+  "exemple": {
+    "question": "Combien de sucres dans le Nutella ?",
+    "top5": [
+      [
+        "fiche:3017620422003",
+        0.7696,
+        "Nutella"
+      ],
+      [
+        "fiche:3023290233702",
+        0.6266,
+        "Crème Caramel"
+      ],
+      [
+        "fiche:3023290207949",
+        0.6251,
+        "Nestlé Viennois Vanille Caramel 4x100g Prix Choc"
+      ],
+      [
+        "fiche:3023290007150",
+        0.6226,
+        "Mix-In Kit Kat 4 x 115 g"
+      ],
+      [
+        "fiche:3023290051566",
+        0.6154,
+        "Frais et Fondant caramel au beurre salé 4 x 115 g"
+      ]
+    ]
+  }
+}

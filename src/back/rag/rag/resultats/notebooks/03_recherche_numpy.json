@@ -1,0 +1,26 @@
+{
+  "etape": "03 — recherche NumPy",
+  "nombre_fiches": 300,
+  "forme_matrice": [
+    300,
+    1024
+  ],
+  "top3_par_question": {
+    "Une pâte à tartiner moins sucrée": [
+      "Tartelettes Chocolat au lait et caramel",
+      "Galettes et Palets Bretons",
+      "Les Tablettes AU CHOCOLAT BLANC"
+    ],
+    "Un yaourt nature riche en protéines": [
+      "Nature sur fruits",
+      "Yaourt nature au lait de brebis",
+      "Yaourt a la grecque nature 12x125g"
+    ],
+    "Du poisson en conserve": [
+      "Sardine",
+      "Crevettes Décortiquées",
+      "Paris sans couenne"
+    ]
+  },
+  "meme_classement_cosinus_euclidien": true
+}

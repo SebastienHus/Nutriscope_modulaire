@@ -1,0 +1,28 @@
+{
+  "etape": "01 — fiches",
+  "nombre_fiches": 3002,
+  "duree_s": 2.4,
+  "par_rayon": {
+    "Produits laitiers": 888,
+    "Viandes, poissons, œufs": 666,
+    "Plats préparés": 421,
+    "Produits sucrés": 222,
+    "Féculents": 182,
+    "Fruits et légumes": 180,
+    "Matières grasses et sauces": 129,
+    "Boissons": 106,
+    "None": 93,
+    "Snacks salés": 82,
+    "Alimentation infantile": 33
+  },
+  "par_nutriscore": {
+    "A": 484,
+    "B": 420,
+    "C": 820,
+    "D": 726,
+    "E": 460,
+    "None": 92
+  },
+  "longueur_moyenne": 581,
+  "exemple": "Produit : Nutella — Nutella\nCode-barres : 3017620422003\nRayon : non renseigné\nCatégorie : non renseigné\nQuantité : non renseigné\nNutri-Score : E\nGroupe NOVA : non renseigné\nValeurs pour 100 g : énergie 539 kcal, matières grasses non renseigné, dont acides gras saturés non renseigné, glucides non renseigné, dont sucres 56,3 g, fibres non renseigné, protéines non renseigné, sel 0,11 g\nIngrédients : Sucre, huile de palme, NOISETTES 13%, cacao maigre 7,4%, LAIT écrémé en poudre 6,6%, LACTOSERUM en poudre, émulsifiants: lécithines [SOJA), vanilline. Sans gluten.\nSource : Open Food Facts (licence ODbL)\n"
+}

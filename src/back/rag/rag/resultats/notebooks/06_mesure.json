@@ -1,0 +1,84 @@
+{
+  "etape": "06 — mesure",
+  "questions_mesurees": 14,
+  "hits": 10,
+  "hit_at_5": 0.714,
+  "mrr": 0.774,
+  "par_type": {
+    "produit": {
+      "questions": 8,
+      "hits": 6,
+      "hit_rate": 0.75,
+      "mrr": 0.75
+    },
+    "comparaison": {
+      "questions": 6,
+      "hits": 4,
+      "hit_rate": 0.667,
+      "mrr": 0.806
+    }
+  },
+  "par_forme": {
+    "code-barres": {
+      "questions": 2,
+      "hits": 0,
+      "hit_rate": 0.0,
+      "mrr": 0.0
+    },
+    "nom": {
+      "questions": 3,
+      "hits": 3,
+      "hit_rate": 1.0,
+      "mrr": 1.0
+    },
+    "marque": {
+      "questions": 3,
+      "hits": 3,
+      "hit_rate": 1.0,
+      "mrr": 1.0
+    },
+    "comparaison": {
+      "questions": 6,
+      "hits": 4,
+      "hit_rate": 0.667,
+      "mrr": 0.806
+    }
+  },
+  "sans_consigne": {
+    "hit_at_5": 0.714,
+    "mrr": 0.768
+  },
+  "hit_par_k": {
+    "1": 0.429,
+    "3": 0.643,
+    "5": 0.714,
+    "10": 0.857,
+    "20": 0.857
+  },
+  "echecs": [
+    {
+      "id": "Q01",
+      "forme": "code-barres",
+      "question": "Que contient le produit 3017620422003 ?",
+      "rang": ""
+    },
+    {
+      "id": "Q02",
+      "forme": "code-barres",
+      "question": "Nutri-Score du 5449000000996 ?",
+      "rang": ""
+    },
+    {
+      "id": "Q12",
+      "forme": "comparaison",
+      "question": "Coca-Cola ou pur jus d'orange U en brique : lequel contient le plus de sucres ?",
+      "rang": 3
+    },
+    {
+      "id": "Q14",
+      "forme": "comparaison",
+      "question": "Compote de pommes Carrefour ou Pom'Potes Materne : laquelle est la moins sucrée ?",
+      "rang": 2
+    }
+  ]
+}

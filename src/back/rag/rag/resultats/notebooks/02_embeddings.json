@@ -1,0 +1,10 @@
+{
+  "etape": "02 — embeddings",
+  "modele": "qwen3-embedding:0.6b",
+  "dimension": 1024,
+  "norme": 1.0,
+  "cosinus_nutella_pate_a_tartiner": 0.788,
+  "cosinus_soda_eau_gazeuse": 0.654,
+  "cosinus_soda_camembert": 0.491,
+  "fiches_par_seconde": 36.2
+}

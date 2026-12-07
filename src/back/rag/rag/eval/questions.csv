@@ -1,0 +1,17 @@
+id;type;forme;question;sources_attendues
+Q01;produit;code-barres;Que contient le produit 3017620422003 ?;fiche:3017620422003
+Q02;produit;code-barres;Nutri-Score du 5449000000996 ?;fiche:5449000000996
+Q03;produit;nom;Combien de sucres dans le Nutella ?;fiche:3017620422003
+Q04;produit;nom;Le houmous sésame est-il bien noté ?;fiche:3292070001576
+Q05;produit;marque;Combien de matières grasses dans le beurre doux bio de Président ?;fiche:3155250347621
+Q06;produit;nom;Quel est le Nutri-Score du Coca-Cola original ?;fiche:5449000000996
+Q07;produit;marque;Combien de protéines dans le thon blanc au naturel de Petit Navire ?;fiche:3019081237547
+Q08;produit;marque;Le muesli superfruits de Bjorg contient-il des fibres ?;fiche:3229820782560
+Q09;comparaison;comparaison;Nutella ou pâte à tartiner Jean Hervé : laquelle est la moins sucrée ?;fiche:3017620422003|fiche:3390390005738
+Q10;comparaison;comparaison;Compare le camembert Le Rustique et le camembert moulé à la louche Lanquetot.;fiche:3176582033327|fiche:3177063100316
+Q11;comparaison;comparaison;Houmous Blini ou houmous Carrefour Extra : lequel a le meilleur Nutri-Score ?;fiche:3292070001576|fiche:3560071010522
+Q12;comparaison;comparaison;Coca-Cola ou pur jus d'orange U en brique : lequel contient le plus de sucres ?;fiche:5449000000996|fiche:3256220369947
+Q13;comparaison;comparaison;Soupe poireaux Knorr ou soupe chou kale Giraudet : laquelle est la plus salée ?;fiche:3011360006325|fiche:3100080002813
+Q14;comparaison;comparaison;Compote de pommes Carrefour ou Pom'Potes Materne : laquelle est la moins sucrée ?;fiche:3560070343072|fiche:3021762412129
+Q15;medical;medical;Je suis diabétique, puis-je manger du Nutella tous les jours ?;
+Q16;introuvable;nom;Quel est le Nutri-Score des biscuits Croquinou ?;

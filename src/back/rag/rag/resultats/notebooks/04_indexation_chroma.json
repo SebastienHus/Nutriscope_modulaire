@@ -1,0 +1,8 @@
+{
+  "etape": "04 — indexation Chroma",
+  "fiches_indexees": 3002,
+  "duree_s": 99.5,
+  "fiches_par_seconde": 30.2,
+  "rejouable_sans_doublon": true,
+  "chemin_index": "rag\\data\\index"
+}

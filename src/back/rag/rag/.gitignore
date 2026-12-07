@@ -1,0 +1,3 @@
+# Données régénérables du module RAG : fiches (python -m rag.fiches) et index Chroma (python -m rag.indexer)
+data/
+.ipynb_checkpoints/
