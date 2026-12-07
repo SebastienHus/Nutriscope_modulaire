@@ -211,7 +211,7 @@ def modules_markdown(registry: dict[str, ModuleInfo]) -> str:
 
 
 def main(modules_dir: Path = MODULES_DIR, docs_dir: Path = ROOT / "docs") -> None:
-    add_module_paths(read_manifests(modules_dir))
+    add_module_paths(read_manifests(modules_dir, profiles={"*"}))
     results = []
     for manifest in sorted(modules_dir.glob("*/module.toml")):
         folder = manifest.parent

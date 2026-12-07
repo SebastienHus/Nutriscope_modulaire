@@ -12,4 +12,4 @@ sys.path.insert(0, str(Path(__file__).parent / "src" / "back" / "gateway"))
 
 from gateway.registry import add_module_paths, read_manifests  # noqa: E402
 
-add_module_paths(read_manifests())
+add_module_paths(read_manifests(profiles={"*"}))  # tous les profils : le labo (demo) a aussi ses tests

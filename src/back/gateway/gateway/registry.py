@@ -110,7 +110,7 @@ def read_manifests(modules_dir: Path = MODULES_DIR, profiles: set[str] | None = 
     registry = {}
     for manifest in sorted(modules_dir.glob("*/module.toml")):
         info = read_manifest(manifest)
-        if info.profil and info.profil not in profiles:
+        if info.profil and info.profil not in profiles and "*" not in profiles:  # "*" : tous (chemins, tests)
             continue
         registry[info.name] = info
     return registry

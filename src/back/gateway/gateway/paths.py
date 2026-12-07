@@ -24,7 +24,7 @@ PTH_NAME = "nutriscope_modules.pth"
 
 def module_folders() -> list[str]:
     folders = [str(MODULES_DIR / "gateway")]
-    for info in read_manifests().values():
+    for info in read_manifests(profiles={"*"}).values():
         folders += [str(folder) for folder in info.pythonpath if str(folder) not in folders]
     return folders
 

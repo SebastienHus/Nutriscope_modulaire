@@ -1,0 +1,10 @@
+# Vitrine des notebooks (FICHE_MODULE_LABO.md) : chargée seulement avec GATEWAY_PROFILS=demo.
+[module]
+name = "labo"
+summary = "La vitrine des notebooks : ce qu'ils ont trouvé, lisible par un néophyte (aucun calcul, lecture de fichiers)"
+origine = "perso"
+kind = "service"
+profil = "demo"
+tp = [29]
+pythonpath = ["."]
+entrypoint = "labo.app:app"

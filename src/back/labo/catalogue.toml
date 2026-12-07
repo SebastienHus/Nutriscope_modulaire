@@ -1,0 +1,163 @@
+# Le catalogue du labo : chapitres (un module ou un TP), étapes (un notebook), et où sont leurs fichiers.
+# Chemins relatifs à LABO_RACINE (la racine du dépôt). AUCUN chiffre ici : ils viennent des fichiers.
+# Formats des chiffres clés : pourcent (0,714 → 71,4 %), decimal, entier, secondes, oui_non.
+
+[[chapitre]]
+id = "scanner"
+titre = "Lire une étiquette"
+tp = "18"
+origine = "perso"
+question = "Un modèle de vision lit-il une étiquette nutritionnelle sans inventer de chiffres ?"
+
+  [[chapitre.etape]]
+  id = "palier0"
+  notebook = "src/back/scanner/notebooks/01_palier0_premier_contact.ipynb"
+  synthese = "src/back/scanner/notebooks/syntheses/palier0.json"
+
+  [[chapitre.etape]]
+  id = "palier1"
+  notebook = "src/back/scanner/notebooks/02_palier1_lire.ipynb"
+  synthese = "src/back/scanner/notebooks/syntheses/palier1.json"
+
+[[chapitre]]
+id = "rag"
+titre = "Répondre en citant ses sources"
+tp = "19-20"
+origine = "perso"
+question = "Quand on pose une question, l'assistant retrouve-t-il la bonne fiche produit ?"
+
+  [[chapitre.etape]]
+  id = "fiches"
+  titre = "Étape 1 : une fiche texte par produit"
+  notebook = "src/back/rag/rag/notebooks/01_fiches.ipynb"
+  synthese = "src/back/rag/rag/resultats/notebooks/01_fiches.json"
+  chiffres_cles = [
+    { cle = "nombre_fiches", nom = "Fiches écrites", format = "entier" },
+    { cle = "longueur_moyenne", nom = "Longueur moyenne (caractères)", format = "entier" },
+  ]
+  tableaux = [ { cle = "par_nutriscore", nom = "Fiches par Nutri-Score" }, { cle = "par_rayon", nom = "Fiches par rayon" } ]
+
+  [[chapitre.etape]]
+  id = "embeddings"
+  titre = "Étape 2 : transformer un texte en vecteur"
+  notebook = "src/back/rag/rag/notebooks/02_embeddings.ipynb"
+  synthese = "src/back/rag/rag/resultats/notebooks/02_embeddings.json"
+  chiffres_cles = [
+    { cle = "cosinus_nutella_pate_a_tartiner", nom = "Proximité Nutella / pâte à tartiner", format = "decimal", aide = "Cosinus entre les deux vecteurs : 1 = même sens, 0 = sans rapport." },
+    { cle = "cosinus_soda_camembert", nom = "Proximité soda / camembert", format = "decimal" },
+    { cle = "fiches_par_seconde", nom = "Fiches vectorisées par seconde", format = "decimal" },
+  ]
+
+  [[chapitre.etape]]
+  id = "recherche-numpy"
+  titre = "Étape 3 : chercher à la main, avec NumPy"
+  notebook = "src/back/rag/rag/notebooks/03_recherche_numpy.ipynb"
+  synthese = "src/back/rag/rag/resultats/notebooks/03_recherche_numpy.json"
+  chiffres_cles = [
+    { cle = "nombre_fiches", nom = "Fiches comparées", format = "entier" },
+    { cle = "meme_classement_cosinus_euclidien", nom = "Cosinus et distance donnent le même classement", format = "oui_non" },
+  ]
+  tableaux = [ { cle = "top3_par_question", nom = "Les 3 fiches trouvées par question" } ]
+
+  [[chapitre.etape]]
+  id = "indexation"
+  titre = "Étape 4 : ranger les vecteurs dans Chroma"
+  notebook = "src/back/rag/rag/notebooks/04_indexation_chroma.ipynb"
+  synthese = "src/back/rag/rag/resultats/notebooks/04_indexation_chroma.json"
+  chiffres_cles = [
+    { cle = "fiches_indexees", nom = "Fiches indexées", format = "entier" },
+    { cle = "duree_s", nom = "Durée", format = "secondes" },
+    { cle = "rejouable_sans_doublon", nom = "Relancer ne crée pas de doublon", format = "oui_non" },
+  ]
+
+  [[chapitre.etape]]
+  id = "rechercher"
+  titre = "Étape 5 : rechercher dans l'index"
+  notebook = "src/back/rag/rag/notebooks/05_rechercher.ipynb"
+  synthese = "src/back/rag/rag/resultats/notebooks/05_rechercher.json"
+  chiffres_cles = [
+    { cle = "fiches_dans_l_index", nom = "Fiches dans l'index", format = "entier" },
+    { cle = "nutella_trouve_par_code_barres", nom = "Nutella retrouvé par son code-barres", format = "oui_non", aide = "Un code-barres n'a pas de sens pour un modèle d'embeddings : c'est la limite de la recherche sémantique." },
+  ]
+
+  [[chapitre.etape]]
+  id = "mesure"
+  titre = "Étape 6 : mesurer, la bonne fiche est-elle dans le top 5 ?"
+  notebook = "src/back/rag/rag/notebooks/06_mesure.ipynb"
+  synthese = "src/back/rag/rag/resultats/notebooks/06_mesure.json"
+  chiffres_cles = [
+    { cle = "hit_at_5", nom = "Bonne fiche dans le top 5", format = "pourcent", aide = "Part des questions de référence dont la bonne fiche figure parmi les 5 premières." },
+    { cle = "mrr", nom = "Rang moyen (MRR)", format = "decimal", aide = "1 = toujours en première position ; 0,5 = en moyenne en deuxième." },
+    { cle = "par_forme.code-barres.hit_rate", nom = "Questions posées par code-barres", format = "pourcent" },
+  ]
+  tableaux = [ { cle = "hit_par_k", nom = "Bonne fiche dans le top k" } ]
+
+  [[chapitre.etape]]
+  id = "generation"
+  titre = "Étape 7 : rédiger la réponse en citant les fiches"
+  notebook = "src/back/rag/rag/notebooks/07_generation.ipynb"
+  synthese = "src/back/rag/rag/resultats/notebooks/07_generation.json"
+  chiffres_cles = [
+    { cle = "chiffres_non_sources_total", nom = "Chiffres inventés", format = "entier" },
+    { cle = "citations_inconnues_total", nom = "Sources inventées", format = "entier" },
+    { cle = "latence_moyenne_s", nom = "Temps de réponse moyen", format = "secondes" },
+  ]
+
+[[chapitre]]
+id = "photo-rayon"
+titre = "Reconnaître le rayon d'une photo"
+tp = "17"
+origine = "collectif"
+question = "Sur une photo de produit, le modèle reconnaît-il le rayon, et sait-il dire quand il hésite ?"
+texte = "src/back/image/docs/limites_images.md"
+
+  [[chapitre.etape]]
+  id = "modele"
+  titre = "Le modèle retenu"
+  notebook = "src/back/image/notebooks/dl_images.ipynb"
+  synthese = "src/back/image/models/image_classifier/metadata.json"
+  chiffres_cles = [
+    { cle = "test_accuracy_answered", nom = "Justesse quand il répond", format = "pourcent", aide = "Sous le seuil de confiance, le modèle s'abstient : on ne compte que ses réponses." },
+    { cle = "test_coverage", nom = "Photos auxquelles il répond", format = "pourcent" },
+    { cle = "test_accuracy", nom = "Justesse sur toutes les photos", format = "pourcent" },
+  ]
+  tableaux = [ { cle = "split", nom = "Photos d'entraînement, de validation et de test" } ]
+
+[[chapitre]]
+id = "eda"
+titre = "Explorer le catalogue"
+tp = "10-11"
+origine = "collectif"
+question = "Que contient vraiment le catalogue, rayon par rayon ?"
+notebook = "src/back/analyse/notebooks/eda_reference.ipynb"
+texte = "src/back/analyse/docs/synthese_eda.md"
+figures = [
+  { fichier = "src/back/analyse/notebooks/figures/repartition-grades-rayon.png", titre = "Les grades Nutri-Score par rayon" },
+  { fichier = "src/back/analyse/notebooks/figures/medianes-sucres-rayon.png", titre = "Sucres : la médiane de chaque rayon" },
+  { fichier = "src/back/analyse/notebooks/figures/medianes-sel-rayon-barres.png", titre = "Sel : la médiane de chaque rayon" },
+  { fichier = "src/back/analyse/notebooks/figures/completeness-pct-pnns.png", titre = "Données renseignées, par rayon" },
+  { fichier = "src/back/analyse/notebooks/figures/heatmap-spearman-nutriments.png", titre = "Quels nutriments vont ensemble" },
+]
+
+[[chapitre]]
+id = "segmentation"
+titre = "Grouper les produits qui se ressemblent"
+tp = "16"
+origine = "collectif"
+question = "Peut-on ranger le catalogue en familles de produits proches, pour proposer des substituts ?"
+notebook = "src/back/substitution/notebooks/clustering.ipynb"
+figures = [
+  { fichier = "src/back/substitution/notebooks/figures/coude-inertie.png", titre = "Combien de groupes ? La méthode du coude" },
+  { fichier = "src/back/substitution/notebooks/figures/silhouette.png", titre = "Des groupes bien séparés ? La silhouette" },
+  { fichier = "src/back/substitution/notebooks/figures/projection-acp.png", titre = "Les groupes, vus à plat (ACP)" },
+  { fichier = "src/back/substitution/notebooks/figures/ecarts-segments.png", titre = "Ce qui distingue chaque groupe" },
+]
+
+[[chapitre]]
+id = "prediction-nutriscore"
+titre = "Prédire le Nutri-Score"
+tp = "14-15"
+origine = "collectif"
+question = "Peut-on deviner le Nutri-Score d'un produit à partir de ses nutriments ?"
+notebook = "src/back/score/notebooks/ml_nutriscore.ipynb"
+texte = "src/back/score/docs/adr/ADR-001-modele-nutriscore.md"
