@@ -1,0 +1,37 @@
+# Le scanner d'étiquettes est un module à part entière : il s'installe tout seul,
+# sans dépendre du package nutriscope. NutriScope l'installe avec :
+#     pip install -e scanner
+# et l'appelle avec :
+#     from scanner_etiquettes import scanner_etiquette
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "scanner-etiquettes"
+version = "0.1.0"
+description = "NutriScope : lire une photo d'étiquette nutritionnelle avec un modèle de vision"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "openai",          # le même client pour Ollama (local) et OpenRouter (API)
+    "pydantic>=2",     # valider ce que le modèle a lu (palier 2)
+    "pillow",          # réduire l'image avant de l'envoyer
+    "python-dotenv",   # lire le modèle et la clé d'API dans .env
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+# On n'installe que le paquet scanner_etiquettes.
+# src/scanner.py n'est pas installé : il sert seulement aux outils de mesure.
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["scanner_etiquettes*"]
+
+# Quand on lance pytest depuis scanner/, c'est cette configuration qui compte,
+# pas celle de NutriScope à la racine du dépôt.
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

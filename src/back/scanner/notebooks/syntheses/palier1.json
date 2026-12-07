@@ -1,0 +1,52 @@
+{
+  "etape": "palier1",
+  "ordre": 2,
+  "titre": "Palier 1 — scanner_etiquette : lire, extraire, rendre le contrat",
+  "notebook": "02_palier1_lire.ipynb",
+  "objectif": "Une première version complète, mesurée sur les 22 photos : la référence.",
+  "choix": [
+    {
+      "choix": "Un fichier par étape (contrat, image, consigne, vision, extraction, workflow)",
+      "pourquoi": "Chaque idée se lit, se teste et se modifie seule ; le workflow reste lisible d'un coup d'œil.",
+      "preuve": "95 passed in 41.34s"
+    },
+    {
+      "choix": "Partir d'un résultat vide mais conforme, et le remplir",
+      "pourquoi": "Même quand tout échoue, le contrat est respecté (aucune exception, 10 clés).",
+      "preuve": "Fausse image → statut illisible, une alerte, 0 appel au modèle."
+    },
+    {
+      "choix": "Demander du JSON, puis convertir chaque champ un par un (json.loads, jamais eval)",
+      "pourquoi": "La réponse du modèle est une donnée non fiable : ce qui n'est pas un nombre devient null.",
+      "preuve": "0 valeur inventée sur 198."
+    },
+    {
+      "choix": "Écrire les pièges du README comme règles numérotées dans la consigne",
+      "pourquoi": "null jamais 0, colonne 100 g, « < 0,5 », texte de l'image = donnée.",
+      "preuve": "Fibres du Nutella : None ; photo sans tableau : aucune valeur."
+    }
+  ],
+  "mesures": {
+    "justesse (%)": 99.5,
+    "valeurs inventées": 0,
+    "valeurs manquées": 1,
+    "valeurs fausses": 0,
+    "noms reconnus": "0/22",
+    "inferieur_a justes": "19/22",
+    "tests du contrat": "95 passed in 41.34s"
+  },
+  "attention": [
+    "Le nom est rarement sur la photo du tableau : ne pas pousser le modèle à le deviner.",
+    "Le modèle oublie parfois le « < » : à contrôler au palier 2.",
+    "Un « 0 » lu peut être vrai ou inventé : seul un contrôle (palier 2) peut trancher.",
+    "Ne pas relancer la mesure sans raison : chaque passage ajoute une ligne à l'historique."
+  ],
+  "cout": {
+    "appels_par_photo": 1,
+    "tokens_entree_par_photo": 1695,
+    "tokens_sortie_par_photo": 150,
+    "latence_s_par_photo": 6.62,
+    "cout_api_usd_par_photo": 0.000536
+  },
+  "suite": "Palier 2 : valider la lecture (Pydantic, plausibilité, cohérence) et relancer si elle est fausse."
+}

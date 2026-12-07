@@ -1,0 +1,2 @@
+version,date,photos,ids,justesse,inventees,manquees,fausses,noms_justes,bases_justes,exceptions,hors_contrat,verifie,non_verifie,illisible,latence_moy_s,latence_max_s,appels_par_photo,tokens_entree_par_photo,tokens_sortie_par_photo,cout_par_photo_usd
+palier1,2026-11-27 15:58,22,tout,99 %,0,1,0,0,22,0,0,0,22,0,6.62,8.87,1,1695,150,0.00054

@@ -1,0 +1,44 @@
+{
+  "etape": "palier0",
+  "ordre": 1,
+  "titre": "Palier 0 — Premier contact avec le modèle de vision",
+  "notebook": "01_palier0_premier_contact.ipynb",
+  "objectif": "Lire une photo à la main et noter latence et tokens avant d'écrire le workflow.",
+  "choix": [
+    {
+      "choix": "Modèle qwen3-vl:8b-instruct, dans l'Ollama Docker déjà utilisé par NutriScope",
+      "pourquoi": "Modèle de référence de l'atelier ; « -instruct » évite la variante qui réfléchit longtemps.",
+      "preuve": "Ollama 0.40.14 ; 9/9 valeurs justes sur la photo 10."
+    },
+    {
+      "choix": "Envoyer l'image d'origine, sans la réduire",
+      "pourquoi": "Réduire n'a pas d'intérêt si le nombre de tokens ne change pas.",
+      "preuve": "Les trois tailles coûtent le même nombre de tokens (1058). Ollama redimensionne donc l'image lui-même avant le modèle : réduire ne fait gagner que du poids à l'envoi. On garde l'image d'origine."
+    },
+    {
+      "choix": "Faire un appel « à blanc » avant toute mesure de latence",
+      "pourquoi": "Le premier appel charge le modèle en mémoire et fausse le chrono.",
+      "preuve": "À froid 15.1 s, à chaud 5.3 s."
+    }
+  ],
+  "mesures": {
+    "latence à froid (s)": 15.1,
+    "latence à chaud (s)": 5.3,
+    "tokens entrée": 1058,
+    "tokens sortie": 182,
+    "valeurs justes (photo 10)": "9/9"
+  },
+  "attention": [
+    "Écrire « -instruct » dans le nom du modèle.",
+    "L'image représente presque tous les tokens d'entrée : c'est elle qui fait le coût.",
+    "En texte libre, la réponse n'est pas exploitable par du code : il faudra du JSON (palier 1)."
+  ],
+  "cout": {
+    "appels_par_photo": 1,
+    "tokens_entree_par_photo": 1058,
+    "tokens_sortie_par_photo": 182,
+    "latence_s_par_photo": 5.3,
+    "cout_api_usd_par_photo": 0.000401
+  },
+  "suite": "Palier 1 : demander du JSON et rendre le dictionnaire du contrat."
+}
