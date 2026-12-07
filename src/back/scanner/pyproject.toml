@@ -23,6 +23,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest"]
+api = ["fastapi[standard]"]   # les routes (scanner_etiquettes.api), derrière le routeur NutriScope
 
 # On n'installe que le paquet scanner_etiquettes.
 # src/scanner.py n'est pas installé : il sert seulement aux outils de mesure.

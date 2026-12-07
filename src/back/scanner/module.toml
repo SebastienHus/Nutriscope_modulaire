@@ -1,0 +1,9 @@
+[module]
+name = "scanner"
+summary = "Mon scanner d'étiquettes : photo → nutriments lus par un modèle de vision, au format du contrat"
+origine = "perso"
+kind = "service"
+tp = [18]
+pythonpath = ["src"]
+entrypoint = "scanner_etiquettes.api:app"
+timeout = 120

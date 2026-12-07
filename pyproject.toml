@@ -5,4 +5,5 @@
 testpaths = ["src/back"]
 # importlib : plusieurs modules ont un test_rag.py ou un conftest.py, sans conflit de noms.
 addopts = "--import-mode=importlib"
-norecursedirs = ["fixtures", "notebooks", "data", ".ipynb_checkpoints"]
+# outils, scan_tools : les outils de mesure des ateliers, qui appellent le vrai modèle (pytest outils)
+norecursedirs = ["fixtures", "notebooks", "data", ".ipynb_checkpoints", "outils", "scan_tools", "essais"]
