@@ -2,7 +2,7 @@
 
 Feuille de route issue de `REFLEXION_ARCHITECTURE_NUTRISCOPE.md` (le pourquoi) et de la preuve de concept `cours/28. API REST/poc_routeur_maison/` (la preuve que ça marche). État au 07/12/2026.
 
-## Aujourd'hui (07/12) : programme
+## Aujourd'hui (07/12) : programme — points 1 à 5 faits, voir PASSATION_SESSION.md
 
 1. Relire le cahier TP par TP, en déduire la liste des modules et y reclasser tout l'existant.
 2. Tout découper **tout de suite** en modules (`src/back/<module>/`), comme pour `rag`, `scanner` et l'API REST, en reprenant l'existant collectif à notre sauce.
