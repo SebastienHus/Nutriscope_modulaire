@@ -30,7 +30,7 @@ from pathlib import Path
 
 import duckdb
 
-from nutriscope.assistant.catalog import default_catalog_path
+from chat.catalog import default_catalog_path
 from .chemins import DOSSIER_FICHES
 
 NOMBRE_FICHES = 3000

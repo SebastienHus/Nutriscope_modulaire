@@ -3,7 +3,7 @@ Tous les chemins du module RAG, au même endroit.
 
 Règle du module : tout ce dont il a besoin et tout ce qu'il produit vit dans le dossier rag/.
 La seule chose qu'il prend dehors, c'est le catalogue nettoyé du projet (lu par
-nutriscope.assistant.catalog) : c'est son point de branchement sur le reste du projet.
+chat.catalog) : c'est son point de branchement sur le reste du projet.
 
     rag/
     ├── data/            (ignoré par git, régénérable)
@@ -18,7 +18,7 @@ nutriscope.assistant.catalog) : c'est son point de branchement sur le reste du p
 from pathlib import Path
 
 DOSSIER_MODULE = Path(__file__).resolve().parent   # rag/
-RACINE_DEPOT = DOSSIER_MODULE.parent                # la racine du dépôt (pour le .env)
+RACINE_DEPOT = DOSSIER_MODULE.parents[3]            # src/back/rag/rag → la racine du dépôt (pour le .env)
 
 DOSSIER_DONNEES = DOSSIER_MODULE / "data"
 DOSSIER_FICHES = DOSSIER_DONNEES / "corpus" / "fiches"

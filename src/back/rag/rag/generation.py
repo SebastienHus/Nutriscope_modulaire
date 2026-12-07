@@ -26,8 +26,8 @@ import time
 
 from openai import OpenAI
 
-from nutriscope.assistant.config import LLMConfig
-from nutriscope.assistant.guardrails import check_question, unsourced_numbers
+from chat.config import LLMConfig
+from chat.guardrails import check_question, unsourced_numbers
 from .recherche import rechercher
 
 K_PAR_DEFAUT = 5

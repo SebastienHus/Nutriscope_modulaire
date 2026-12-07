@@ -9,9 +9,9 @@ Le module n'importe que trois choses du package `nutriscope` :
 
 | Import | Rôle |
 |---|---|
-| `nutriscope.assistant.catalog.default_catalog_path` | le catalogue nettoyé, source des fiches |
-| `nutriscope.assistant.config.LLMConfig` | le LLM du TP 18 (`.env` à la racine) |
-| `nutriscope.assistant.guardrails` | refus médical avant le modèle, contrôle des chiffres après |
+| `chat.catalog.default_catalog_path` | le catalogue nettoyé, source des fiches |
+| `chat.config.LLMConfig` | le LLM du TP 18 (`.env` à la racine) |
+| `chat.guardrails` | refus médical avant le modèle, contrôle des chiffres après |
 
 ## Installation
 
