@@ -32,6 +32,7 @@ Le routeur ne réécrit pas les routes : le chemin après `/api/<module>` est ce
 | Besoin | Requête | Module | État |
 |---|---|---|---|
 | **Poser une question** | `POST /api/chat/api/chat` `{"question"}` → `{"reponse", "outils"}` | chat (perso) | fait |
+| **Chercher un produit** (nom ou code-barres, sans LLM) | `GET /api/chat/api/produits?q=...&limit=10` → `{"total", "produits": [fiches]}` | chat (perso) | fait |
 | Lire une étiquette | `POST /api/scanner/etiquettes`, fichier en multipart, champ `image` | scanner (perso) | partiel |
 | Recherche dans les fiches | `GET /api/rag/recherche?q=...&k=5&rayon=...` | rag | fait |
 | Réponse sourcée | `POST /api/rag/reponse` `{"question", "k"}` | rag | fait |
