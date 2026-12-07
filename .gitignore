@@ -1,0 +1,21 @@
+# Environnements et secrets
+.venv/
+.env
+secrets/
+
+# Données : régénérables ou trop lourdes, jamais versionnées
+# (data/ est une jonction vers celui du dépôt d'équipe, voir README)
+/data
+/data-nutriscope
+src/back/rag/rag/data/
+catboost_info/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Éditeurs
+.vscode/
