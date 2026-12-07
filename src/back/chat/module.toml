@@ -1,3 +1,4 @@
+# Complété par gateway.scan : les champs et commentaires écrits à la main sont conservés.
 [module]
 name = "chat"
 summary = "Mon assistant : catalogue DuckDB, outil chercher_produit, garde-fous, page de chat et POST /api/chat"
@@ -7,4 +8,10 @@ tp = [18]
 depends_on = ["donnees"]
 pythonpath = ["."]
 entrypoint = "chat.api:app"
+framework = "fastapi"
+interface = "asgi"
+url = "http://chat:8000"
+health = ""
+native_errors = "json"
+openapi = "/openapi.json"
 timeout = 120

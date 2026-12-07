@@ -1,3 +1,4 @@
+# Complété par gateway.scan : les champs et commentaires écrits à la main sont conservés.
 [module]
 name = "scanner"
 summary = "Mon scanner d'étiquettes : photo → nutriments lus par un modèle de vision, au format du contrat"
@@ -6,4 +7,10 @@ kind = "service"
 tp = [18]
 pythonpath = ["src"]
 entrypoint = "scanner_etiquettes.api:app"
+framework = "fastapi"
+interface = "asgi"
+url = "http://scanner:8000"
+health = "/health"
+native_errors = "json"
+openapi = "/openapi.json"
 timeout = 120

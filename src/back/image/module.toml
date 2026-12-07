@@ -1,3 +1,4 @@
+# Complété par gateway.scan : les champs et commentaires écrits à la main sont conservés.
 [module]
 name = "image"
 summary = "Classifieur d'images : photo → rayon et confiance (modèle Keras versionné dans le module)"

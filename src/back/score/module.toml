@@ -1,3 +1,4 @@
+# Complété par gateway.scan : les champs et commentaires écrits à la main sont conservés.
 [module]
 name = "score"
 summary = "Prédiction du Nutri-Score (classification) : préparation, plis, métriques"

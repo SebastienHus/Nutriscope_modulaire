@@ -1,3 +1,4 @@
+# Complété par gateway.scan : les champs et commentaires écrits à la main sont conservés.
 [module]
 name = "produits"
 summary = "API de l'équipe : fiche produit, Nutri-Score expliqué, substituts, et l'assistant de l'équipe"
@@ -9,6 +10,11 @@ depends_on = ["donnees", "substitution", "rag", "assistant"]
 pythonpath = [".", "tests", "tests/api"]
 entrypoint = "nutriscope_api.main:create_app"
 factory = true
+framework = "fastapi"
+interface = "asgi"
+url = "http://produits:8000"
 health = "/health/live"
 ready = "/health/ready"
+native_errors = "json"
+openapi = "/openapi.json"
 timeout = 120

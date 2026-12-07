@@ -1,0 +1,46 @@
+# Routes recensées
+
+Généré par `python -m gateway.scan`. Ne pas modifier à la main.
+
+## chat
+
+Framework : fastapi · santé : aucune (vivant s'il répond) · erreurs natives : json
+
+| Méthodes | Chemin dans le module | Adresse via le routeur |
+|---|---|---|
+| POST | `/api/chat` | `/api/chat/api/chat` |
+
+## produits
+
+Framework : fastapi · santé : /health/live · erreurs natives : json
+
+| Méthodes | Chemin dans le module | Adresse via le routeur |
+|---|---|---|
+| GET | `/health/live` | `/api/produits/health/live` |
+| GET | `/health/ready` | `/api/produits/health/ready` |
+| GET | `/health/latency` | `/api/produits/health/latency` |
+| GET | `/api/v1/products` | `/api/produits/api/v1/products` |
+| GET | `/api/v1/products/{code}` | `/api/produits/api/v1/products/{code}` |
+| GET | `/api/v1/products/{code}/score` | `/api/produits/api/v1/products/{code}/score` |
+| GET | `/api/v1/products/{code}/substitutes` | `/api/produits/api/v1/products/{code}/substitutes` |
+| POST | `/api/v1/assistant` | `/api/produits/api/v1/assistant` |
+
+## rag
+
+Framework : fastapi · santé : /health · erreurs natives : json
+
+| Méthodes | Chemin dans le module | Adresse via le routeur |
+|---|---|---|
+| GET | `/health` | `/api/rag/health` |
+| GET | `/ready` | `/api/rag/ready` |
+| GET | `/recherche` | `/api/rag/recherche` |
+| POST | `/reponse` | `/api/rag/reponse` |
+
+## scanner
+
+Framework : fastapi · santé : /health · erreurs natives : json
+
+| Méthodes | Chemin dans le module | Adresse via le routeur |
+|---|---|---|
+| GET | `/health` | `/api/scanner/health` |
+| POST | `/etiquettes` | `/api/scanner/etiquettes` |

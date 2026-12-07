@@ -1,3 +1,4 @@
+# Complété par gateway.scan : les champs et commentaires écrits à la main sont conservés.
 [module]
 name = "rag"
 summary = "Mon RAG : fiches, index Chroma, recherche sémantique et réponse sourcée ; emporte le RAG de l'équipe (nutriscope.rag, corpus, evaluation)"
@@ -8,5 +9,11 @@ depends_on = ["chat", "donnees", "produits"]
 # rag/tests : faux_embeddings, importé par mes tests
 pythonpath = [".", "rag/tests"]
 entrypoint = "rag.api:app"
+framework = "fastapi"
+interface = "asgi"
+url = "http://rag:8000"
+health = "/health"
 ready = "/ready"
+native_errors = "json"
+openapi = "/openapi.json"
 timeout = 120

@@ -1,3 +1,4 @@
+# Complété par gateway.scan : les champs et commentaires écrits à la main sont conservés.
 [module]
 name = "donnees"
 summary = "Chargement, nettoyage, base PostgreSQL, Parquet et pipeline ; réglages communs (options)"

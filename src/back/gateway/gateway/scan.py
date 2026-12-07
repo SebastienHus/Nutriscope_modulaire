@@ -131,8 +131,9 @@ def toml_value(value) -> str:
     if isinstance(value, (int, float)):
         return str(value)
     if isinstance(value, list):
-        if all(isinstance(item, int) for item in value):
-            return "[" + ", ".join(str(item) for item in value) + "]"
+        inline = "[" + ", ".join(toml_value(item) for item in value) + "]"
+        if len(inline) <= 60:
+            return inline
         return "[\n" + "".join(f"    {toml_value(item)},\n" for item in value) + "]"
     return json.dumps(value, ensure_ascii=False)  # a JSON string is a valid TOML basic string
 
