@@ -8,3 +8,7 @@ tp = [16]
 depends_on = ["donnees"]
 # tests : test_substitutes_tool (module assistant) importe des lignes de test_substitution
 pythonpath = [".", "tests"]
+
+[module.planned]
+"GET /substituts/{code}" = "Substituts mieux notés ; servis en attendant par /api/produits/api/v1/products/{code}/substitutes"
+"GET /segments" = "Les segments du catalogue (TP 16)"

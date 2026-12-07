@@ -7,3 +7,6 @@ kind = "bibliotheque"
 tp = [17]
 depends_on = ["donnees"]
 pythonpath = ["."]
+
+[module.planned]
+"POST /predictions" = "Photo d'un produit → rayon et confiance (modèle du TP 17)"

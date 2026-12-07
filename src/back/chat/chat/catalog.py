@@ -23,8 +23,10 @@ from pathlib import Path
 
 import duckdb
 
-from nutriscope.options import DATA_PATH, SHARED_DATA_PATH
+from .config import ROOT_PATH
 
+DATA_PATH = ROOT_PATH / "data"                       # sorties du pipeline (module donnees), lues seulement
+SHARED_DATA_PATH = ROOT_PATH / "data-nutriscope"     # jeu partagé
 CATALOG_ENV = "NUTRISCOPE_CATALOGUE"
 FULL_CLEAN_DIR = DATA_PATH / "en-openfoodfacts-org-products" / "clean"
 SAMPLE_CATALOG = SHARED_DATA_PATH / "nutriscope_ml_sample.parquet"

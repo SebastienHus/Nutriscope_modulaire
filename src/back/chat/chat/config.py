@@ -14,10 +14,13 @@ Dans les deux cas le code client est le même (bibliothèque `openai`) : seule l
 
 import os
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from dotenv import load_dotenv
 
-from nutriscope.options import ROOT_PATH
+# La racine du dépôt (pour le .env) : src/back/chat/chat/config.py → 4 dossiers plus haut.
+# Calculée ici plutôt que lue dans nutriscope.options : chat ne dépend d'aucun module collectif.
+ROOT_PATH = Path(__file__).resolve().parents[4]
 
 OLLAMA_BASE_URL = "http://localhost:11434/v1"
 OLLAMA_DEFAULT_MODEL = "qwen3:8b"

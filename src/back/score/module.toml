@@ -7,3 +7,7 @@ kind = "bibliotheque"
 tp = [14, 15]
 depends_on = ["donnees"]
 pythonpath = ["."]
+
+[module.planned]
+"POST /predictions" = "Prédire le Nutri-Score d'un produit à partir de ses nutriments (modèle des TP 14-15)"
+"GET /modele" = "Le modèle retenu, ses métriques et ses limites"
