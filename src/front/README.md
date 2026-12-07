@@ -22,12 +22,12 @@ Autre routeur : `GATEWAY_URL=http://autre-hote:8100`. Sous Docker : `GATEWAY_URL
 |---|---|
 | `app.py` | construit le menu et les vignettes d'après le back, la connexion, puis lance la page choisie |
 | `passerelle.py` | **le seul fichier qui fait du HTTP** : `appeler()` rend toujours une `Reponse`, jamais d'exception (ne pas l'appeler `api.py` : le nom percute le dossier `api` des tests du back) |
-| `ui.py` | couleurs du TP 18, écrans d'erreur, bandeau « partiel », badge Nutri-Score, mode dev |
+| `ui.py` | couleurs du TP 18, écrans d'erreur, bandeau « partiel », badge Nutri-Score, mode dev (écran ordinateur seulement : le téléphone ira dans l'app mobile, `FICHE_EVOLUTION_MOBILE.md`) |
 | `comptes.py` | connexion **provisoire** (utilisateur / admin), lue dans `.streamlit/secrets.toml` |
 | `navigation.py` | la liste des modes, déposée par `app.py`, lue par l'accueil pour dessiner les vignettes |
 | `generiques.py` | pages fabriquées d'après les réponses : un chapitre Labo, une route « à venir » |
-| `views/accueil.py` | **Accueil** (schéma ordinateur) : une vignette par mode, puis l'assistant `chat` (`POST /api/chat/api/chat`) |
-| `views/produit.py` | **Chercher un produit** (schéma mobile) : nom ou code-barres (`GET /api/chat/api/produits`) → LETTRE \| ALTERNATIVE, puis compléments |
+| `views/accueil.py` | **Accueil** (schéma ordinateur), une fonction par zone : `vignettes()` (une par mode) et `conversation()` (assistant `chat`, `POST /api/chat/api/chat`) |
+| `views/produit.py` | **Chercher un produit** (fiche du schéma) : nom ou code-barres (`GET /api/chat/api/produits`) → LETTRE \| ALTERNATIVE, puis compléments |
 | `views/scanner.py` | **Lire une étiquette** : `POST /api/scanner/etiquettes` |
 | `.streamlit/config.toml` | le thème : vert `#2e7d32`, fond crème `#fffaf0`, vert clair `#e8f5e9` |
 | `.streamlit/secrets.toml` | les comptes de démo (ignoré par git ; modèle : `secrets.toml.example`) |

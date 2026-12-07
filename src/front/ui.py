@@ -38,18 +38,7 @@ CSS = f"""<style>
   font-weight: 700; font-size: 1.4rem; text-align: center; }}
 .ns-pied {{ text-align: center; font-size: .75rem; color: {GRIS}; margin-top: 2rem; }}
 .ns-gros {{ font-size: 3.2rem; padding: .4rem 1.2rem; }}
-/* Sur téléphone, Streamlit empile les colonnes une par une. Pour les vignettes et la fiche
-   (lettre | alternative), on garde deux colonnes côte à côte, comme sur le schéma mobile. */
-@media (max-width: 640px) {{
-  [data-testid="stHorizontalBlock"]:has(.ns-deux-colonnes) {{ flex-wrap: wrap; gap: .5rem; }}
-  [data-testid="stHorizontalBlock"]:has(.ns-deux-colonnes) > [data-testid="stColumn"] {{
-    flex: 1 1 calc(50% - .5rem) !important; min-width: calc(50% - .5rem) !important; }}
-}}
 </style>"""
-
-# À poser dans une colonne pour que la règle CSS « deux colonnes sur téléphone » s'applique à sa rangée
-MARQUE_DEUX_COLONNES = '<span class="ns-deux-colonnes"></span>'
-
 
 def styles() -> None:
     st.markdown(CSS, unsafe_allow_html=True)

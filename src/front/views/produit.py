@@ -1,5 +1,6 @@
 """
-Page « Chercher un produit » : le parcours du TP 24, mis en page d'après le schéma mobile.
+Page « Chercher un produit » : le parcours du TP 24, mis en page d'après la fiche du schéma
+(écran ordinateur ; les écrans téléphone iront dans l'app mobile, voir FICHE_EVOLUTION_MOBILE.md).
 
     ┌ recherche ──────────────┐
     │ LETTRE    │ ALTERNATIVE │   la lettre du produit | le meilleur substitut
@@ -97,7 +98,7 @@ if code:
             st.caption("Affichage réduit : la fiche du catalogue de l'assistant.")
             lettre, infos = st.columns(2)
             with lettre:
-                st.markdown(ui.MARQUE_DEUX_COLONNES + ui.badge_nutriscore(carte.get("nutriscore"), gros=True),
+                st.markdown(ui.badge_nutriscore(carte.get("nutriscore"), gros=True),
                             unsafe_allow_html=True)
             with infos:
                 st.subheader(carte.get("nom") or "Produit sans nom")
@@ -113,7 +114,7 @@ if code:
         colonne_lettre, colonne_alternative = st.columns(2)
         with colonne_lettre:
             with st.container(border=True):
-                st.markdown(ui.MARQUE_DEUX_COLONNES + ui.badge_nutriscore(p.get("nutriscore"), gros=True),
+                st.markdown(ui.badge_nutriscore(p.get("nutriscore"), gros=True),
                             unsafe_allow_html=True)
                 st.markdown(f"**{p.get('nom') or 'Produit sans nom'}**")
                 st.caption(" · ".join(str(x) for x in (p.get("marque"), p.get("quantite"), f"code {p['code']}") if x))
