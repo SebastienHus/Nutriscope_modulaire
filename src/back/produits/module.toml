@@ -1,0 +1,14 @@
+[module]
+name = "produits"
+summary = "API de l'équipe : fiche produit, Nutri-Score expliqué, substituts, et l'assistant de l'équipe"
+origine = "collectif"
+kind = "service"
+tp = [4, 23]
+depends_on = ["donnees", "substitution", "rag", "assistant"]
+# tests : test_rag (module rag) importe api.api_fakes ; tests/api : les tests de l'API importent api_fakes
+pythonpath = [".", "tests", "tests/api"]
+entrypoint = "nutriscope_api.main:create_app"
+factory = true
+health = "/health/live"
+ready = "/health/ready"
+timeout = 120
