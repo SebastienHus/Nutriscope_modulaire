@@ -19,7 +19,7 @@ import pytest
 FRONT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(FRONT))
 
-import api  # noqa: E402
+import passerelle  # noqa: E402
 
 INTERDITS = {"duckdb", "sqlalchemy", "psycopg", "chromadb", "openai", "sklearn", "tensorflow",
              "gateway", "chat", "rag", "produits", "scanner", "labo", "nutriscope"}
@@ -45,7 +45,7 @@ def routeur(monkeypatch):
     """Remplace le réseau par une fonction qui joue le routeur."""
     def installer(repondre):
         vrai_client = httpx.Client
-        monkeypatch.setattr(api.httpx, "Client",
+        monkeypatch.setattr(passerelle.httpx, "Client",
                             lambda **kw: vrai_client(transport=httpx.MockTransport(repondre)))
     return installer
 
@@ -53,26 +53,40 @@ def routeur(monkeypatch):
 def test_501_donne_l_ecran_pas_encore_implemente(routeur):
     routeur(lambda req: httpx.Response(501, json={"detail": "Prédire le Nutri-Score", "code": "not_implemented",
                                                   "module": "score"}))
-    r = api.appeler("POST", "/api/score/predictions")
+    r = passerelle.appeler("POST", "/api/score/predictions")
     assert not r.ok and r.pas_encore and r.detail == "Prédire le Nutri-Score"
 
 
 def test_reponse_partielle_retrouve_ce_qui_manque(routeur, monkeypatch):
-    monkeypatch.setattr(api, "modules", lambda: {"produits": {"partial": {
+    monkeypatch.setattr(passerelle, "modules", lambda: {"produits": {"partial": {
         "GET /api/v1/products/{code}/score": "Un produit sans Nutri-Score n'est pas encore prédit"}}})
     routeur(lambda req: httpx.Response(200, json={"nutriscore": "E"},
                                        headers={"X-Module": "produits", "X-Implementation": "partial"}))
-    r = api.appeler("GET", "/api/produits/api/v1/products/3017620422003/score")
+    r = passerelle.appeler("GET", "/api/produits/api/v1/products/3017620422003/score")
     assert r.ok and r.partiel == "Un produit sans Nutri-Score n'est pas encore prédit"
 
 
 def test_routeur_injoignable_ne_leve_pas_d_exception(monkeypatch):
-    monkeypatch.setattr(api, "GATEWAY_URL", "http://127.0.0.1:9")   # port fermé
-    r = api.appeler("GET", "/api/health")
+    monkeypatch.setattr(passerelle, "GATEWAY_URL", "http://127.0.0.1:9")   # port fermé
+    r = passerelle.appeler("GET", "/api/health")
     assert r.statut == 0 and r.code == "unreachable"
 
 
-@pytest.mark.parametrize("page", ["views/assistant.py", "views/produit.py", "views/scanner.py"])
+def test_mode_dev_invisible_sans_compte_admin(monkeypatch):
+    """Le panneau dev ne s'affiche que pour un admin connecté, même si la clé mode_dev traîne."""
+    import comptes
+    import ui
+    etat = {"mode_dev": True}
+    monkeypatch.setattr(ui.st, "session_state", etat)
+    monkeypatch.setattr(comptes.st, "session_state", etat)
+    assert not ui.mode_dev()
+    etat[comptes.CLE] = {"login": "u", "nom": "U", "role": "utilisateur"}
+    assert not ui.mode_dev()
+    etat[comptes.CLE]["role"] = "admin"
+    assert ui.mode_dev()
+
+
+@pytest.mark.parametrize("page", ["views/accueil.py", "views/produit.py", "views/scanner.py"])
 def test_les_pages_s_affichent_sans_routeur(page, monkeypatch):
     from streamlit.testing.v1 import AppTest
     monkeypatch.setenv("GATEWAY_URL", "http://127.0.0.1:9")

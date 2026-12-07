@@ -14,7 +14,7 @@ from __future__ import annotations
 import streamlit as st
 
 import ui
-from api import appeler, labo_etape, labo_figure
+from passerelle import appeler, labo_etape, labo_figure
 
 
 def formater(valeur, format_: str | None) -> str:

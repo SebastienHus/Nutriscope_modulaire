@@ -1,23 +1,46 @@
 """
-Page « Chercher un produit » : le parcours du TP 24.
+Page « Chercher un produit » : le parcours du TP 24, mis en page d'après le schéma mobile.
 
-1. On tape un nom ou un code-barres → GET /api/chat/api/produits?q=… (catalogue DuckDB de
-   `chat`, sans modèle de langage, ~10 ms). Un seul résultat : il est choisi d'office.
+    ┌ recherche ──────────────┐
+    │ LETTRE    │ ALTERNATIVE │   la lettre du produit | le meilleur substitut
+    │ COMPLÉMENT INFOS        │   pourquoi ce score, valeurs, ingrédients
+    └ [mode dev] ─────────────┘   admin seulement : autres candidats, autres substituts, JSON
+
+1. Nom ou code-barres → GET /api/chat/api/produits?q=… (catalogue DuckDB de `chat`, sans
+   modèle de langage, ~10 ms). Un seul résultat : il est choisi d'office.
 2. La fiche : GET /api/produits/api/v1/products/{code}. Si ce module est indisponible (base
    arrêtée), on affiche la fiche trouvée à l'étape 1 : le parcours continue en mode réduit.
 3. Le score expliqué : GET …/{code}/score (partiel : un produit sans Nutri-Score n'est pas prédit)
-4. Les alternatives : GET …/{code}/substitutes?n=3
+4. Les alternatives : GET …/{code}/substitutes?n=5 ; la première est mise en avant, les autres
+   sont pour le mode dev (« les autres produits qui auraient pu être proposés »).
 """
 
 import streamlit as st
 
 import ui
-from api import appeler
+from passerelle import appeler
 
 PRODUITS = "/api/produits/api/v1/products"
+NB_SUBSTITUTS = 5
 NOMS = {"kcal": ("Énergie", "kcal"), "lipides": ("Matières grasses", "g"), "satures": ("dont saturées", "g"),
         "sucres": ("Sucres", "g"), "sel": ("Sel", "g"), "fibres": ("Fibres", "g"),
-        "proteines": ("Protéines", "g"), "fruits_legumes_pct": ("Fruits, légumes, légumineuses", "%")}
+        "proteines": ("Protéines", "g"), "fruits_legumes_pct": ("Fruits, légumes, légumineuses", "%"),
+        "fruits_legumes": ("Fruits, légumes, légumineuses", "%")}
+
+
+def nom_et_unite(cle: str) -> tuple[str, str]:
+    return NOMS.get(cle, (cle, ""))
+
+
+def tableau_valeurs(nutriments: dict, niveaux: dict | None = None) -> None:
+    niveaux = niveaux or {}
+    st.table({nom_et_unite(cle)[0]: ui.nombre(valeur, nom_et_unite(cle)[1])
+              + (f"  ({niveaux[cle]})" if niveaux.get(cle) else "") for cle, valeur in nutriments.items()})
+
+
+def choisir(code: str) -> None:
+    st.session_state["code_choisi"] = code
+
 
 st.title("🔎 Chercher un produit")
 
@@ -44,98 +67,106 @@ if candidats is not None:
     else:
         trouves = {f["code"]: f for f in candidats.donnees["produits"]}
         if len(trouves) == 1:
-            st.session_state["code_choisi"] = next(iter(trouves))
+            choisir(next(iter(trouves)))
         else:
             total = candidats.donnees["total"]
             options = {" — ".join(x for x in (f.get("nom") or f["code"], f.get("marque")) if x)
                        + f"  (Nutri-Score {f.get('nutriscore') or '?'})": f["code"] for f in trouves.values()}
-            choix = st.radio(f"{total} produit(s) trouvé(s)" + (f", les {len(trouves)} premiers" if total > len(trouves)
-                                                                   else ""), list(options), index=None)
+            titre = f"{total} produit(s) trouvé(s)" + (f", les {len(trouves)} premiers" if total > len(trouves) else "")
+            choix = st.radio(titre, list(options), index=None)
             if choix:
-                st.session_state["code_choisi"] = options[choix]
+                choisir(options[choix])
 
-# --- La fiche, le score expliqué, les alternatives -------------------------------------------
+# --- La fiche : LETTRE | ALTERNATIVE, puis COMPLÉMENT INFOS ----------------------------------
 code = st.session_state.get("code_choisi")
+reponses = {}
+if candidats is not None:
+    reponses["recherche"] = candidats
+
 if code:
     with st.spinner("Chargement de la fiche…"):
         fiche = appeler("GET", f"{PRODUITS}/{code}")
+    reponses["fiche"] = fiche
+    st.divider()
+
     if not fiche.ok:
+        # Mode réduit : la fiche du catalogue de chat, sans score détaillé ni alternatives
         ui.afficher_erreur(fiche)
         carte = trouves.get(code)
-        if carte is None:
-            st.stop()
-        # Mode réduit : la fiche du catalogue de chat, sans score détaillé ni alternatives
-        st.caption("Affichage réduit : la fiche du catalogue de l'assistant.")
-        colonne_badge, colonne_titre = st.columns([1, 6])
-        colonne_badge.markdown(ui.badge_nutriscore(carte.get("nutriscore")), unsafe_allow_html=True)
-        colonne_titre.subheader(carte.get("nom") or "Produit sans nom")
-        colonne_titre.caption(" · ".join(str(x) for x in (carte.get("marque"), carte.get("rayon"),
-                                                          f"code {carte['code']}") if x))
-        niveaux = carte.get("niveaux") or {}
-        st.table({NOMS.get(cle, (cle, ""))[0]: f"{ui.nombre(valeur, NOMS.get(cle, ('', ''))[1])}"
-                  + (f"  ({niveaux[cle]})" if niveaux.get(cle) else "")
-                  for cle, valeur in carte["nutriments"].items()})
-        ui.pied_de_page()
-        st.stop()
-
-    p = fiche.donnees
-    st.divider()
-    colonne_badge, colonne_titre = st.columns([1, 6])
-    colonne_badge.markdown(ui.badge_nutriscore(p.get("nutriscore")), unsafe_allow_html=True)
-    colonne_titre.subheader(p.get("nom") or "Produit sans nom")
-    colonne_titre.caption(" · ".join(str(x) for x in (p.get("marque"), p.get("quantite"), p.get("rayon"),
-                                                      f"code {p['code']}") if x))
-    if p.get("donnees_incompletes"):
-        st.caption("⚠️ Données incomplètes : certaines valeurs ne sont pas renseignées dans Open Food Facts.")
-
-    onglet_score, onglet_valeurs, onglet_alternatives = st.tabs(["Pourquoi ce score", "Valeurs pour 100 g",
-                                                                  "Mieux noté"])
-
-    with onglet_score:
-        score = appeler("GET", f"{PRODUITS}/{code}/score")
-        if not score.ok:
-            ui.afficher_erreur(score)
-        else:
-            ui.bandeau_partiel(score)
-            s = score.donnees
-            if s.get("score_nutriscore") is not None:
-                st.metric("Points Nutri-Score", s["score_nutriscore"], help="Plus c'est bas, mieux c'est.")
-            gauche, droite = st.columns(2)
-            gauche.markdown("**À limiter** (aggrave le score)")
-            for cle, valeur in s["a_limiter"].items():
-                nom, unite = NOMS.get(cle, (cle, ""))
-                gauche.write(f"🔴 {nom} : {ui.nombre(valeur, unite)}")
-            droite.markdown("**À favoriser** (améliore le score)")
-            for cle, valeur in s["a_favoriser"].items():
-                nom, unite = NOMS.get(cle, (cle, ""))
-                droite.write(f"🟢 {nom} : {ui.nombre(valeur, unite)}")
-            ui.latence(score)
-
-    with onglet_valeurs:
-        lignes = {NOMS.get(cle, (cle, ""))[0]: ui.nombre(valeur, NOMS.get(cle, ("", ""))[1])
-                  for cle, valeur in p["nutriments"].items()}
-        st.table(lignes)
-        if p.get("ingredients"):
-            with st.expander("Ingrédients"):
-                st.write(p["ingredients"])
-        ui.latence(fiche)
-
-    with onglet_alternatives:
+        if carte is not None:
+            st.caption("Affichage réduit : la fiche du catalogue de l'assistant.")
+            lettre, infos = st.columns(2)
+            with lettre:
+                st.markdown(ui.MARQUE_DEUX_COLONNES + ui.badge_nutriscore(carte.get("nutriscore"), gros=True),
+                            unsafe_allow_html=True)
+            with infos:
+                st.subheader(carte.get("nom") or "Produit sans nom")
+                st.caption(" · ".join(str(x) for x in (carte.get("marque"), carte.get("rayon"),
+                                                       f"code {carte['code']}") if x))
+            tableau_valeurs(carte["nutriments"], carte.get("niveaux"))
+    else:
+        p = fiche.donnees
         with st.spinner("Recherche d'alternatives…"):
-            subs = appeler("GET", f"{PRODUITS}/{code}/substitutes", params={"n": 3})
-        if not subs.ok:
-            ui.afficher_erreur(subs)
-        elif not subs.donnees["substituts"]:
-            st.info("Pas d'alternative mieux notée : produit déjà bien classé, ou rien d'assez proche.")
-        else:
-            for sub in subs.donnees["substituts"]:
-                badge, texte, bouton = st.columns([1, 6, 2])
-                badge.markdown(ui.badge_nutriscore(sub.get("nutriscore")), unsafe_allow_html=True)
-                texte.markdown(f"**{sub.get('nom') or sub['code']}**  \n{sub.get('marque') or ''}")
-                if bouton.button("Voir", key=f"voir_{sub['code']}"):
-                    st.session_state["code_choisi"] = sub["code"]
-                    st.session_state["candidats"] = None
-                    st.rerun()
-            ui.latence(subs)
+            subs = appeler("GET", f"{PRODUITS}/{code}/substitutes", params={"n": NB_SUBSTITUTS})
+        reponses["substituts"] = subs
+
+        colonne_lettre, colonne_alternative = st.columns(2)
+        with colonne_lettre:
+            with st.container(border=True):
+                st.markdown(ui.MARQUE_DEUX_COLONNES + ui.badge_nutriscore(p.get("nutriscore"), gros=True),
+                            unsafe_allow_html=True)
+                st.markdown(f"**{p.get('nom') or 'Produit sans nom'}**")
+                st.caption(" · ".join(str(x) for x in (p.get("marque"), p.get("quantite"), f"code {p['code']}") if x))
+        with colonne_alternative:
+            with st.container(border=True):
+                st.markdown("**Mieux noté**")
+                if not subs.ok:
+                    ui.afficher_erreur(subs)
+                elif not subs.donnees["substituts"]:
+                    st.caption("Pas d'alternative mieux notée : produit déjà bien classé, ou rien d'assez proche.")
+                else:
+                    meilleur = subs.donnees["substituts"][0]
+                    st.markdown(ui.badge_nutriscore(meilleur.get("nutriscore")), unsafe_allow_html=True)
+                    st.markdown(f"{meilleur.get('nom') or meilleur['code']}  \n{meilleur.get('marque') or ''}")
+                    st.button("Voir ce produit", key=f"voir_{meilleur['code']}", on_click=choisir,
+                              args=(meilleur["code"],))
+
+        # Compléments d'information
+        if p.get("donnees_incompletes"):
+            st.caption("⚠️ Données incomplètes : certaines valeurs ne sont pas renseignées dans Open Food Facts.")
+        onglet_score, onglet_valeurs, onglet_ingredients = st.tabs(["Pourquoi ce score", "Valeurs pour 100 g",
+                                                                     "Ingrédients"])
+        with onglet_score:
+            score = appeler("GET", f"{PRODUITS}/{code}/score")
+            reponses["score"] = score
+            if not score.ok:
+                ui.afficher_erreur(score)
+            else:
+                ui.bandeau_partiel(score)
+                s = score.donnees
+                if s.get("score_nutriscore") is not None:
+                    st.metric("Points Nutri-Score", s["score_nutriscore"], help="Plus c'est bas, mieux c'est.")
+                gauche, droite = st.columns(2)
+                gauche.markdown("**À limiter** (aggrave le score)")
+                for cle, valeur in s["a_limiter"].items():
+                    gauche.write(f"🔴 {nom_et_unite(cle)[0]} : {ui.nombre(valeur, nom_et_unite(cle)[1])}")
+                droite.markdown("**À favoriser** (améliore le score)")
+                for cle, valeur in s["a_favoriser"].items():
+                    droite.write(f"🟢 {nom_et_unite(cle)[0]} : {ui.nombre(valeur, nom_et_unite(cle)[1])}")
+        with onglet_valeurs:
+            tableau_valeurs(p["nutriments"])
+        with onglet_ingredients:
+            st.write(p.get("ingredients") or "Liste d'ingrédients non renseignée.")
+
+# --- Mode dev : ce qui aurait pu être proposé, et les réponses brutes ------------------------
+autres = {}
+if trouves:
+    autres["Tous les produits trouvés"] = [{"code": f["code"], "nom": f.get("nom"), "nutriscore": f.get("nutriscore")}
+                                           for f in trouves.values()]
+subs = reponses.get("substituts")
+if subs is not None and subs.ok and len(subs.donnees["substituts"]) > 1:
+    autres["Les autres substituts (non affichés)"] = subs.donnees["substituts"][1:]
+if reponses:
+    ui.panneau_dev("Les coulisses de la recherche", reponses, **autres)
 
 ui.pied_de_page()

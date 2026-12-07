@@ -9,7 +9,7 @@ par l'en-tête X-Implementation: partial, et le bandeau dit ce qui manque.
 import streamlit as st
 
 import ui
-from api import appeler
+from passerelle import appeler
 
 NOMS = {"kj": ("Énergie", "kJ"), "kcal": ("Énergie", "kcal"), "lipides": ("Matières grasses", "g"),
         "satures": ("dont saturées", "g"), "glucides": ("Glucides", "g"), "sucres": ("dont sucres", "g"),
@@ -53,5 +53,8 @@ if r is not None:
             st.warning(alerte)
         mesures = lu.get("mesures") or {}
         st.caption(f"{mesures.get('appels_modele', 0)} appel(s) au modèle, {mesures.get('latence_s', 0):.1f} s")
+    # Mode dev : les écarts avec le catalogue, les mesures du modèle et la réponse brute
+    ui.panneau_dev("Les coulisses de la lecture", {"POST /api/scanner/etiquettes": r},
+                   **({"Écarts avec le catalogue": r.donnees.get("ecarts", [])} if r.ok else {}))
 
 ui.pied_de_page()
