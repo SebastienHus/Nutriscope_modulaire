@@ -46,3 +46,16 @@
 1. Nom et emplacement du dépôt neuf (`Nutriscope_modulaire` par défaut ; renommable tant que rien n'est poussé).
 2. Chemin du projet Streamlit.
 3. L'assistant à mettre en avant dans le front : celui de l'équipe (`/api/produits/api/v1/assistant`) ou `chat`.
+
+## Mise à jour (07/12, soir)
+
+- Décisions de l'utilisateur : `chat` est l'assistant du front, celui de l'équipe sera décommissionné ;
+  toutes les fonctionnalités ont une route, et une route qui ne débouche sur rien mène à un écran
+  « pas encore implémenté », « partiellement implémenté » ou d'erreur.
+- Routeur : `[module.planned]` (501 `not_implemented`), `[module.partial]` (`X-Implementation: partial`),
+  `profil = "demo"` (`GATEWAY_PROFILS`).
+- Module `labo` fait (FICHE_MODULE_LABO, étapes 3, 4 et 6) : 6 chapitres, 4 tests.
+- `chat` ne dépend plus du collectif. `.env` copié (il n'y a pas de `secrets/` dans le dépôt d'équipe).
+- Session Streamlit : `nutriscope-team-delegue-95`, contrat transmis (`docs/contrat-front.md`).
+  Emplacement proposé : `src/front/` du dépôt modulaire, à confirmer par l'utilisateur.
+- Tests : 558 passent, 4 ignorés.
