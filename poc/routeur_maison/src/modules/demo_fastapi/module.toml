@@ -1,0 +1,10 @@
+# Généré par gateway.scan — url, entrypoint, health et routes peuvent être corrigés à la main.
+[module]
+name = "demo_fastapi"
+framework = "fastapi"
+interface = "asgi"
+entrypoint = "modules.demo_fastapi.app:app"
+url = "http://demo_fastapi:8000"
+health = "/health"
+native_errors = "json"
+openapi = "/openapi.json"

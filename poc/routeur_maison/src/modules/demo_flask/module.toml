@@ -1,0 +1,15 @@
+# Généré par gateway.scan — url, entrypoint, health et routes peuvent être corrigés à la main.
+[module]
+name = "demo_flask"
+framework = "flask"
+interface = "wsgi"
+entrypoint = "modules.demo_flask.app:app"
+url = "http://demo_flask:8000"
+health = "/sante"
+native_errors = "html"
+openapi = ""
+routes = [
+    "GET /v1/scores/{code}",
+    "GET /v2/scores/{code}",
+    "GET /sante",
+]

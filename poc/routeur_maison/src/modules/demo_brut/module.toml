@@ -1,0 +1,15 @@
+# Généré par gateway.scan — url, entrypoint, health et routes peuvent être corrigés à la main.
+[module]
+name = "demo_brut"
+framework = "asgi"
+interface = "asgi"
+entrypoint = "modules.demo_brut.app:app"
+url = "http://demo_brut:8000"
+health = ""
+native_errors = "texte"
+openapi = ""
+routes = [
+    "GET /v1/substituts/{code}",
+    "GET /v2/substituts/{code}",
+    "GET /latest/substituts/{code}",
+]
