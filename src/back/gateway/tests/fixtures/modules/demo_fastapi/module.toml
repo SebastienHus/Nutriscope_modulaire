@@ -1,0 +1,13 @@
+[module]
+name = "demo_fastapi"
+summary = "Démo FastAPI : préfixe propre, lifespan, erreurs JSON"
+origine = "perso"
+kind = "service"
+pythonpath = ["../.."]
+entrypoint = "modules.demo_fastapi.app:app"
+framework = "fastapi"
+interface = "asgi"
+url = "http://demo_fastapi:8000"
+health = "/health"
+native_errors = "json"
+openapi = "/openapi.json"

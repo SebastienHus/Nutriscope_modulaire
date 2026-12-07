@@ -1,0 +1,7 @@
+# Un dossier qui ne contient que son manifeste : le module est listé, jamais routé.
+[module]
+name = "demo_biblio"
+summary = "Démo bibliothèque : du code importé par les autres, sans routes"
+origine = "collectif"
+kind = "bibliotheque"
+tp = [9, 12]

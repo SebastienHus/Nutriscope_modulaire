@@ -1,0 +1,18 @@
+[module]
+name = "demo_brut"
+summary = "Démo ASGI écrite à la main : texte brut, redirection sans préfixe"
+origine = "mixte"
+kind = "service"
+pythonpath = ["../.."]
+entrypoint = "modules.demo_brut.app:app"
+framework = "asgi"
+interface = "asgi"
+url = "http://demo_brut:8000"
+health = ""
+native_errors = "texte"
+openapi = ""
+routes = [
+    "GET /v1/substituts/{code}",
+    "GET /v2/substituts/{code}",
+    "GET /latest/substituts/{code}",
+]

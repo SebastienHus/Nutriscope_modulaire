@@ -1,0 +1,18 @@
+[module]
+name = "demo_flask"
+summary = "Démo Flask : erreurs HTML, santé sur /sante"
+origine = "collectif"
+kind = "service"
+pythonpath = ["../.."]
+entrypoint = "modules.demo_flask.app:app"
+framework = "flask"
+interface = "wsgi"
+url = "http://demo_flask:8000"
+health = "/sante"
+native_errors = "html"
+openapi = ""
+routes = [
+    "GET /v1/scores/{code}",
+    "GET /v2/scores/{code}",
+    "GET /sante",
+]

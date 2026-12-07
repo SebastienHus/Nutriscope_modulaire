@@ -1,0 +1,8 @@
+# Pas de paquet à installer : chaque module déclare ses dossiers de code dans son module.toml
+# (`pythonpath`), et conftest.py / le routeur les ajoutent au chemin de Python.
+
+[tool.pytest.ini_options]
+testpaths = ["src/back"]
+# importlib : plusieurs modules ont un test_rag.py ou un conftest.py, sans conflit de noms.
+addopts = "--import-mode=importlib"
+norecursedirs = ["fixtures", "notebooks", "data", ".ipynb_checkpoints"]

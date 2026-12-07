@@ -69,6 +69,7 @@ pillow==12.3.0
 
 # Tests
 pytest==9.1.1
+flask==3.1.2                    # tests du routeur : un module de démo est écrit en Flask (WSGI)
 
 # perso
 python-dotenv                   # chat, rag, scanner : lire .env
