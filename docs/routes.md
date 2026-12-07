@@ -9,6 +9,7 @@ Framework : fastapi · santé : aucune (vivant s'il répond) · erreurs natives 
 | Méthodes | Chemin dans le module | Adresse via le routeur |
 |---|---|---|
 | POST | `/api/chat` | `/api/chat/api/chat` |
+| GET | `/api/produits` | `/api/chat/api/produits` |
 
 ## labo
 
