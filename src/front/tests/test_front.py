@@ -22,7 +22,7 @@ sys.path.insert(0, str(FRONT))
 import passerelle  # noqa: E402
 
 INTERDITS = {"duckdb", "sqlalchemy", "psycopg", "chromadb", "openai", "sklearn", "tensorflow",
-             "gateway", "chat", "rag", "produits", "scanner", "labo", "nutriscope"}
+             "gateway", "chat", "rag", "produits", "scanner", "labo", "dossier", "nutriscope"}
 
 
 def test_le_front_n_importe_rien_du_back():
@@ -86,7 +86,7 @@ def test_mode_dev_invisible_sans_compte_admin(monkeypatch):
     assert ui.mode_dev()
 
 
-@pytest.mark.parametrize("page", ["views/accueil.py", "views/produit.py", "views/scanner.py"])
+@pytest.mark.parametrize("page", ["views/accueil.py", "views/produit.py", "views/scanner.py", "views/conformite.py"])
 def test_les_pages_s_affichent_sans_routeur(page, monkeypatch):
     from streamlit.testing.v1 import AppTest
     monkeypatch.setenv("GATEWAY_URL", "http://127.0.0.1:9")
