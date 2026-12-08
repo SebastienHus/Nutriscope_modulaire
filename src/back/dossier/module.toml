@@ -1,0 +1,16 @@
+# Complété par gateway.scan : les champs et commentaires écrits à la main sont conservés.
+# Le dossier de conformité (RGPD, AI Act) : chargé seulement avec GATEWAY_PROFILS=demo, comme le labo.
+[module]
+name = "dossier"
+summary = "Le dossier de conformité : textes officiels découpés, règles par composant, fiches de mesure et preuves vérifiées"
+origine = "perso"
+kind = "service"
+profil = "demo"
+pythonpath = ["."]
+entrypoint = "dossier.app:app"
+framework = "fastapi"
+interface = "asgi"
+url = "http://dossier:8000"
+health = "/health"
+native_errors = "json"
+openapi = "/openapi.json"

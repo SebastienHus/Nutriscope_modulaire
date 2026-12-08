@@ -1,0 +1,7 @@
+# Conformité du module (lu par le module dossier). Faits : voir src/back/dossier/regles.toml.
+faits = ["ia", "photos_off"]
+
+[[constat]]
+regle = "ccbysa"
+etat = "todo"
+texte = "Les photos sont téléchargées mais leurs auteurs ne sont crédités nulle part."

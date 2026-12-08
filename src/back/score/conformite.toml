@@ -1,0 +1,2 @@
+# Conformité du module (lu par le module dossier). Faits : voir src/back/dossier/regles.toml.
+faits = ["ia"]

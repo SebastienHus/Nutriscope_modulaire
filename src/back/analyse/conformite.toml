@@ -1,0 +1,7 @@
+# Conformité du module (lu par le module dossier). Faits : voir src/back/dossier/regles.toml.
+faits = ["catalogue"]
+
+[[constat]]
+regle = "odbl"
+etat = "todo"
+texte = "Le rapport cite l'ODbL (nutriscope/report.py) : reste à écrire la fiche de mesure et son test."

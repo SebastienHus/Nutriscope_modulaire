@@ -1,0 +1,7 @@
+# Conformité du module (lu par le module dossier). Faits : voir src/back/dossier/regles.toml.
+faits = ["perso", "sante", "modele", "ia", "dialogue", "genere", "reseau", "catalogue"]
+
+[[constat]]
+regle = "acces"
+etat = "ko"
+texte = "Aucun contrôle : le routeur sert toutes les routes à n'importe qui."
