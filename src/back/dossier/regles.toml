@@ -1,0 +1,298 @@
+# Les règles de conformité, tirées des textes officiels (sources/officiel/*.json).
+#
+# sources : les passages d'où vient la règle, "<texte>:<article>.<paragraphe>.<point>". Un test vérifie
+#           que chacun existe bien dans le texte importé : pas de référence inventée.
+# si      : les faits d'un composant qui rendent la règle applicable (tous requis). Les faits d'un module
+#           sont dans son conformite.toml, ceux des autres composants dans composants.toml.
+# mode    : "distant" si la règle ne s'applique que quand les modèles tournent chez un fournisseur.
+# non     : pourquoi la règle ne s'applique pas (affiché grisé). non_local : idem, en mode local.
+# attendu : la preuve qui ferait passer la règle au vert.
+#
+# Faits : perso (données personnelles), sante (texte libre où parler de sa santé), interface (écran),
+# comptes, secrets, reseau (port ouvert), modele (appelle un modèle de langage ou de vision),
+# journal (écrit des journaux), ia (système d'IA), dialogue (discute avec l'utilisateur),
+# genere (produit du contenu par IA), catalogue (diffuse des données Open Food Facts),
+# photos_off (réutilise des photos Open Food Facts).
+
+# ---------------------------------------------------------------- RGPD
+
+[[regle]]
+id = "min"
+volet = "rgpd"
+titre = "Garder le minimum"
+question = "Ne collecter et ne garder que les données nécessaires."
+attendu = "un test qui vérifie que la donnée inutile n'est jamais écrite"
+sources = ["rgpd:5.1.c"]
+si = ["perso"]
+non = "Aucune donnée personnelle ne passe ici"
+
+[[regle]]
+id = "duree"
+volet = "rgpd"
+titre = "Durée de conservation"
+question = "Fixer combien de temps on garde les données, puis les effacer."
+attendu = "une purge automatique et son test, ou une politique écrite"
+sources = ["rgpd:5.1.e"]
+si = ["journal"]
+non = "Ne conserve rien après la requête"
+
+[[regle]]
+id = "base"
+volet = "rgpd"
+titre = "Base légale"
+question = "Savoir à quel titre on traite les données (consentement, contrat…)."
+attendu = "la fiche du traitement dans le registre"
+sources = ["rgpd:6.1"]
+si = ["perso"]
+non = "Aucune donnée personnelle ne passe ici"
+
+[[regle]]
+id = "sante"
+volet = "rgpd"
+titre = "Consentement santé"
+question = "Recueillir un accord explicite avant de traiter des données de santé."
+attendu = "une capture de l'écran d'accord et un test qui bloque la question sans accord"
+sources = ["rgpd:9.1", "rgpd:9.2.a", "rgpd:4.15"]
+si = ["sante"]
+non = "Ne reçoit pas de texte libre où parler de sa santé"
+
+[[regle]]
+id = "info"
+volet = "rgpd"
+titre = "Informer l'utilisateur"
+question = "Dire quelles données, pourquoi et pour combien de temps."
+attendu = "une capture de la mention et la page de politique de confidentialité"
+sources = ["rgpd:13.1", "rgpd:13.2"]
+si = ["perso", "interface"]
+non = "Pas d'écran : l'information se fait dans le front"
+
+[[regle]]
+id = "droits"
+volet = "rgpd"
+titre = "Accès et effacement"
+question = "Permettre de consulter et de supprimer ses données."
+attendu = "une route ou une procédure d'effacement, et son test"
+sources = ["rgpd:15.1", "rgpd:17.1"]
+si = ["comptes"]
+non = "Pas de compte utilisateur ici"
+
+[[regle]]
+id = "soustraitant"
+volet = "rgpd"
+titre = "Contrat fournisseur"
+question = "Signer un contrat de sous-traitance avec le fournisseur du modèle."
+attendu = "le contrat (DPA) rangé dans le dossier"
+sources = ["rgpd:28.1", "rgpd:28.3"]
+si = ["modele"]
+mode = "distant"
+non = "N'appelle aucun modèle"
+non_local = "Modèle local : aucun fournisseur ne reçoit les données"
+
+[[regle]]
+id = "registre"
+volet = "rgpd"
+titre = "Registre des traitements"
+question = "Inscrire ce traitement au registre du projet."
+attendu = "la fiche du registre, générée depuis le conformite.toml"
+sources = ["rgpd:30.1"]
+si = ["perso"]
+non = "Aucune donnée personnelle ne passe ici"
+
+[[regle]]
+id = "secrets"
+volet = "rgpd"
+titre = "Secrets hors de git"
+question = "Aucun mot de passe ni clé dans le dépôt."
+attendu = "une sonde : aucun fichier secret suivi par git"
+sources = ["rgpd:32.1"]
+si = ["secrets"]
+non = "N'utilise aucun secret"
+
+[[regle]]
+id = "expose"
+volet = "rgpd"
+titre = "Port fermé au réseau"
+question = "Le service n'est joignable que depuis la machine."
+attendu = "une sonde : port publié sur 127.0.0.1"
+sources = ["rgpd:32.1", "rgpd:25.1"]
+si = ["reseau"]
+non = "Pas de port ouvert : bibliothèque, job ou fichier"
+
+[[regle]]
+id = "acces"
+volet = "rgpd"
+titre = "Contrôle d'accès"
+question = "Seuls ceux qui en ont le droit peuvent appeler les routes."
+attendu = "un test : une route refuse un appel sans jeton"
+sources = ["rgpd:32.1.b", "rgpd:32.4"]
+si = ["reseau", "perso"]
+non = "Pas de route qui sert des données personnelles"
+
+[[regle]]
+id = "mdp"
+volet = "rgpd"
+titre = "Mots de passe protégés"
+question = "Mots de passe salés et hachés avec un algorithme lent."
+attendu = "un test : hachage argon2 ou bcrypt"
+sources = ["rgpd:32.1"]
+si = ["comptes"]
+non = "Pas de mot de passe ici"
+
+[[regle]]
+id = "aipd"
+volet = "rgpd"
+titre = "Analyse d'impact"
+question = "Mener une AIPD quand on traite des données sensibles."
+attendu = "le document AIPD daté et relu"
+sources = ["rgpd:35.1", "rgpd:35.3.b"]
+si = ["sante"]
+non = "Pas de données sensibles : AIPD non requise"
+
+[[regle]]
+id = "transfert"
+volet = "rgpd"
+titre = "Transfert hors UE"
+question = "Encadrer tout envoi de données hors de l'Union européenne."
+attendu = "le pays des serveurs et les garanties (clauses types)"
+sources = ["rgpd:44"]
+si = ["modele"]
+mode = "distant"
+non = "N'envoie rien hors de la machine"
+non_local = "Modèle local : rien ne quitte la machine"
+
+# ---------------------------------------------------------------- Loi Informatique et Libertés
+# Ce que le droit français ajoute au RGPD. Même volet : la protection des données.
+
+[[regle]]
+id = "mineurs"
+volet = "rgpd"
+titre = "Moins de 15 ans : accord d'un parent"
+question = "Avant 15 ans, l'accord d'un parent est nécessaire, et l'information doit être compréhensible par un enfant."
+attendu = "l'âge minimum écrit dans les conditions d'utilisation, ou l'âge demandé à l'inscription et son test"
+sources = ["loi78:45.1", "loi78:45.2", "loi78:45.3"]
+si = ["comptes"]
+non = "Pas de compte utilisateur ici"
+
+[[regle]]
+id = "traceurs"
+volet = "rgpd"
+titre = "Cookies et traceurs"
+question = "Aucun cookie non indispensable sans l'accord de l'utilisateur ; les cookies techniques sont permis."
+attendu = "la liste des cookies posés par l'application, avec le rôle de chacun"
+sources = ["loi78:82.1", "loi78:82.2", "loi78:82.3.2"]
+si = ["interface"]
+non = "Pas d'écran : rien n'est déposé dans le navigateur"
+
+# ---------------------------------------------------------------- AI Act
+
+[[regle]]
+id = "ia-classe"
+volet = "ia"
+titre = "Niveau de risque justifié"
+question = "Écrire pourquoi ce système n'est ni interdit ni à haut risque."
+attendu = "la fiche de classification du système dans le dossier"
+sources = ["aiact:5.1", "aiact:6.1", "aiact:6.2"]
+si = ["ia"]
+non = "Pas de système d'IA ici"
+
+[[regle]]
+id = "ia-medical"
+volet = "ia"
+titre = "Pas de conseil médical"
+question = "Refuser les questions médicales : sinon l'outil devient un dispositif médical, donc à haut risque."
+attendu = "des tests de refus médical"
+sources = ["aiact:6.1.a", "aiact:6.1.b"]
+si = ["dialogue", "modele"]
+non = "Ne répond pas à des questions libres"
+
+[[regle]]
+id = "aiact"
+volet = "ia"
+titre = "Dire que c'est une IA"
+question = "L'utilisateur doit savoir qu'il échange avec une IA."
+attendu = "une capture de la mention à l'écran"
+sources = ["aiact:50.1"]
+si = ["dialogue"]
+non = "Ne dialogue pas avec l'utilisateur"
+
+[[regle]]
+id = "ia-marquage"
+volet = "ia"
+titre = "Signaler le contenu généré"
+question = "Indiquer que la réponse ou la lecture est produite par une IA."
+attendu = "un champ « généré par IA » dans la réponse et son test"
+sources = ["aiact:50.2"]
+si = ["genere"]
+non = "Ne génère pas de contenu"
+
+[[regle]]
+id = "ia-modele"
+volet = "ia"
+titre = "Modèle et licence documentés"
+question = "Nommer le modèle, sa version, sa licence et sa documentation."
+attendu = "une fiche modèle : nom, version, licence, lien"
+sources = ["aiact:53.1.b"]
+si = ["ia"]
+non = "N'utilise aucun modèle"
+
+[[regle]]
+id = "ia-limites"
+volet = "ia"
+titre = "Performances et limites mesurées"
+question = "Mesurer la qualité du système et écrire où il se trompe."
+attendu = "des mesures sur un jeu de test et un document des limites"
+sources = ["aiact:95.1"]
+si = ["ia"]
+non = "Pas de système d'IA ici"
+
+[[regle]]
+id = "ia-maitrise"
+volet = "ia"
+titre = "Maîtrise de l'IA"
+question = "Ceux qui conçoivent et utilisent le système ont le niveau de connaissance suffisant."
+attendu = "la formation suivie et le journal du projet"
+sources = ["aiact:4"]
+si = ["ia", "dialogue"]
+non = "Pas de système d'IA face à l'utilisateur"
+
+# ---------------------------------------------------------------- Accessibilité (RGAA)
+# Le RGAA n'est obligatoire que pour les services publics et les grandes entreprises : ici, une bonne
+# pratique. On retient les critères qui comptent le plus pour un écran comme le nôtre.
+
+[[regle]]
+id = "accessibilite"
+volet = "acces"
+titre = "Utilisable par tous"
+question = "Une personne qui voit mal, ou qui navigue au clavier, peut utiliser l'application."
+attendu = "un audit des pages principales avec la grille du RGAA, et la déclaration d'accessibilité"
+sources = ["rgaa:1.1", "rgaa:3.2", "rgaa:8.3", "rgaa:11.1"]
+si = ["interface"]
+non = "Pas d'écran ici"
+
+# ---------------------------------------------------------------- Licences
+# Pas de texte officiel importé pour les licences : leur source est un lien, et leur explication en clair
+# est le point du référentiel nommé par « explication ».
+
+[[regle]]
+id = "odbl"
+volet = "licence"
+titre = "Crédit Open Food Facts"
+question = "Citer Open Food Facts sur ce qu'on diffuse du catalogue."
+attendu = "un test : le crédit figure dans la sortie"
+sources = []
+lien = "https://opendatacommons.org/licenses/odbl/1-0/"
+explication = "licences:odbl"
+si = ["catalogue"]
+non = "Ne diffuse pas le catalogue"
+
+[[regle]]
+id = "ccbysa"
+volet = "licence"
+titre = "Crédit des photos"
+question = "Citer les auteurs des photos Open Food Facts réutilisées."
+attendu = "le crédit des photos dans le dossier et dans les sorties"
+sources = []
+lien = "https://creativecommons.org/licenses/by-sa/3.0/deed.fr"
+explication = "licences:ccbysa"
+si = ["photos_off"]
+non = "Ne réutilise pas de photos Open Food Facts"

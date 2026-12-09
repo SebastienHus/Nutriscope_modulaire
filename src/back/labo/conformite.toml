@@ -1,0 +1,3 @@
+# Conformité du module (lu par le module dossier). Faits : voir src/back/dossier/regles.toml.
+# Le labo lit des fichiers de résultats : aucune donnée d'utilisateur.
+faits = ["reseau"]

@@ -16,5 +16,6 @@ je le referai moi-même à terme. Un module **mixte** contient les deux.
 | `substitution` | collectif | oui | bibliotheque | 16 | Segmentation du catalogue et moteur de substitution | donnees |
 | `rag` | mixte | en partie | service | 19, 20 | Mon RAG : fiches, index Chroma, recherche sémantique et réponse sourcée ; emporte le RAG de l'équipe (nutriscope.rag, corpus, evaluation) | chat, donnees, produits |
 | `chat` | perso | non | service | 18 | Mon assistant : catalogue DuckDB, outil chercher_produit, garde-fous, page de chat et POST /api/chat | - |
+| `dossier` | perso | non | service |  | Le dossier de conformité : textes officiels découpés, règles par composant, fiches de mesure et preuves vérifiées | - |
 | `labo` | perso | non | service | 29 | La vitrine des notebooks : ce qu'ils ont trouvé, lisible par un néophyte (aucun calcul, lecture de fichiers) | - |
 | `scanner` | perso | non | service | 18 | Mon scanner d'étiquettes : photo → nutriments lus par un modèle de vision, au format du contrat | - |

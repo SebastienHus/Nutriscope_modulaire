@@ -1,0 +1,23 @@
+# Conformité du module (lu par le module dossier). Faits : voir src/back/dossier/regles.toml.
+# produits embarque l'assistant de l'équipe : ses fiches de mesure sont dans src/back/assistant/docs/conformite/.
+faits = ["perso", "sante", "modele", "journal", "ia", "dialogue", "genere", "secrets", "reseau", "catalogue"]
+
+[[constat]]
+regle = "acces"
+etat = "ko"
+texte = "Aucun contrôle : le routeur sert toutes les routes à n'importe qui."
+
+[[constat]]
+regle = "duree"
+etat = "todo"
+texte = "Aucune durée de conservation fixée pour data/logs/assistant.jsonl."
+
+[[constat]]
+regle = "sante"
+etat = "todo"
+texte = "L'accord est à recueillir dans le front, avant le premier appel."
+
+[[constat]]
+regle = "ia-modele"
+etat = "todo"
+texte = "L'ADR 0001 de l'assistant nomme le modèle (qwen3) et justifie le local, mais ne cite pas sa licence."

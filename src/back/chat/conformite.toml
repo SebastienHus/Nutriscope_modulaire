@@ -1,0 +1,12 @@
+# Conformité du module (lu par le module dossier). Faits : voir src/back/dossier/regles.toml.
+faits = ["perso", "sante", "modele", "ia", "dialogue", "genere", "reseau", "catalogue"]
+
+[[constat]]
+regle = "acces"
+etat = "ko"
+texte = "Aucun contrôle : le routeur sert toutes les routes à n'importe qui."
+
+[[constat]]
+regle = "sante"
+etat = "todo"
+texte = "Le refus médical réduit le risque, il ne remplace pas l'accord explicite."

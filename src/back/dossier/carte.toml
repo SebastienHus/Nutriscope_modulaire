@@ -1,0 +1,447 @@
+# La carte de l'architecture affichée par la page de conformité.
+#
+# Un noeud dont l'id est un module de src/back/ lit ses faits dans <module>/conformite.toml et son
+# résumé dans <module>/module.toml. Les autres composants (front, base, modèle, services externes)
+# déclarent ici leurs faits et leurs constats. Positions en unités du dessin (1000 x 640).
+#
+# genre : service | stockage | job | externe.  modele = true : le noeud du modèle, local ou distant.
+# lien.donnees : sante | perso | tech | entrant.  "MODELE" comme cible : le modèle local ou distant selon le mode.
+
+[[noeud]]
+id = "utilisateur"
+nom = "Utilisateur"
+sous_titre = "navigateur"
+genre = "externe"
+position = [14, 280, 110, 64]
+info = "La personne qui utilise l'application. Elle saisit des questions en texte libre, envoie des photos d'étiquettes et peut se connecter avec un compte de démo."
+
+[[noeud]]
+id = "front"
+nom = "front"
+sous_titre = "Streamlit :8501"
+genre = "service"
+position = [160, 262, 130, 100]
+puces = ["comptes démo"]
+description = "L'interface : menus construits depuis le routeur, comptes de démonstration, mode dev. C'est elle qui affiche les réponses de l'assistant."
+faits = ["perso", "sante", "interface", "comptes", "secrets", "reseau", "dialogue"]
+constats = [
+  { regle = "sante", etat = "ko", texte = "Aucun recueil d'accord avant qu'on pose une question." },
+  { regle = "info", etat = "ko", texte = "Aucune mention d'information dans l'interface." },
+  { regle = "mdp", etat = "ko", texte = "SHA-256 sans sel : rapide à casser par force brute (src/front/comptes.py)." },
+  { regle = "droits", etat = "todo", texte = "Comptes de démo seulement, lus dans secrets.toml." },
+  { regle = "expose", etat = "todo", texte = "Streamlit écoute sur toutes les interfaces par défaut : vérifier server.address." },
+  { regle = "acces", etat = "ko", texte = "Aucun contrôle : le routeur sert toutes les routes à n'importe qui." },
+  { regle = "aiact", etat = "todo", texte = "Aucune mention « vous échangez avec une IA » à l'écran." },
+  { regle = "mineurs", etat = "todo", texte = "Aucun âge minimum écrit, et aucun âge demandé pour les comptes." },
+  { regle = "traceurs", etat = "todo", texte = "Lister les cookies que Streamlit dépose et vérifier qu'ils sont tous techniques." },
+  { regle = "accessibilite", etat = "todo", texte = "Aucun audit fait : contrastes du thème, navigation au clavier et textes des images à vérifier." },
+]
+
+[[noeud]]
+id = "gateway"
+sous_titre = "routeur :8100"
+position = [318, 272, 120, 80]
+
+[[noeud]]
+id = "produits"
+sous_titre = "FastAPI · /api/v1"
+position = [470, 40, 160, 150]
+puces = ["assistant", "substitution", "rag (lib)"]
+
+[[noeud]]
+id = "rag"
+sous_titre = "/recherche · /reponse"
+position = [470, 206, 160, 56]
+
+[[noeud]]
+id = "chat"
+sous_titre = "/api/chat"
+position = [470, 276, 160, 56]
+
+[[noeud]]
+id = "scanner"
+sous_titre = "/etiquettes"
+position = [470, 346, 160, 56]
+
+[[noeud]]
+id = "labo"
+sous_titre = "profil demo"
+position = [470, 416, 160, 50]
+
+[[noeud]]
+id = "postgres"
+nom = "PostgreSQL 16"
+sous_titre = "127.0.0.1:5433"
+genre = "stockage"
+service_compose = "db"   # la sonde « port fermé » lit ce service dans compose.yml
+position = [660, 40, 128, 62]
+description = "La base du catalogue Open Food Facts. Aucune donnée d'utilisateur."
+faits = ["secrets", "reseau"]
+
+[[noeud]]
+id = "chroma"
+nom = "Chroma"
+sous_titre = "index local"
+genre = "stockage"
+position = [660, 118, 128, 50]
+description = "L'index vectoriel des fiches produits. Ne contient que du texte de catalogue."
+faits = []
+
+[[noeud]]
+id = "journaux"
+nom = "data/logs"
+sous_titre = "*.jsonl"
+genre = "stockage"
+position = [660, 184, 128, 50]
+description = "Journaux du pipeline et de l'assistant : mesures (outils, latence, coût), jamais le texte des questions."
+faits = ["journal"]
+constats = [
+  { regle = "duree", etat = "todo", texte = "Aucune rotation ni durée de conservation des .jsonl." },
+]
+
+[[noeud]]
+id = "modele_local"
+nom = "Modèle local"
+sous_titre = "qwen3 · Ollama"
+genre = "service"
+modele = "local"
+position = [660, 262, 128, 70]
+description = "Le modèle de langage et de vision qui tourne sur la machine. Il reçoit le texte des questions et les photos."
+faits = ["perso", "sante", "reseau", "ia"]
+constats = [
+  { regle = "expose", etat = "todo", texte = "Vérifier qu'Ollama écoute sur 127.0.0.1 et pas sur 0.0.0.0." },
+  { regle = "ia-modele", etat = "todo", texte = "Modèle qwen3 : citer sa version et sa licence." },
+]
+
+[[noeud]]
+id = "fichiers"
+nom = "data/"
+sous_titre = "parquet · notebooks"
+genre = "stockage"
+position = [660, 350, 128, 56]
+description = "Le catalogue nettoyé en Parquet, lu par chat et par les notebooks."
+faits = []
+
+[[noeud]]
+id = "donnees"
+sous_titre = "job · pipeline"
+genre = "job"
+position = [160, 524, 112, 56]
+
+[[noeud]]
+id = "analyse"
+sous_titre = "bibliothèque"
+genre = "job"
+position = [284, 524, 100, 56]
+
+[[noeud]]
+id = "score"
+sous_titre = "classifieur"
+genre = "job"
+position = [396, 524, 92, 56]
+
+[[noeud]]
+id = "substitution"
+sous_titre = "segmentation"
+genre = "job"
+position = [500, 524, 120, 56]
+
+[[noeud]]
+id = "image"
+sous_titre = "MobileNet"
+genre = "job"
+position = [632, 524, 100, 56]
+
+[[noeud]]
+id = "modele_distant"
+nom = "API de modèle"
+sous_titre = "OpenRouter, Mistral…"
+genre = "externe"
+modele = "distant"
+position = [832, 250, 146, 90]
+info = "Un fournisseur de modèles en ligne (LLM_PROVIDER=api). En mode distant, il reçoit le texte des questions et les photos : c'est un sous-traitant au sens de l'article 28 du RGPD, et ses serveurs peuvent être hors de l'Union européenne."
+
+[[noeud]]
+id = "off"
+nom = "Open Food Facts"
+sous_titre = "S3 eu-west-3"
+genre = "externe"
+position = [832, 470, 146, 56]
+info = "Source du catalogue (licence ODbL) et des photos produits (licence CC BY-SA). Les données entrent, rien ne sort vers lui."
+
+[[noeud]]
+id = "sites"
+nom = "Sites santé publics"
+sous_titre = "scraping"
+genre = "externe"
+position = [832, 548, 146, 56]
+info = "Santé publique France, HCSP, sante.fr, vie-publique.fr : pages publiques lues pour le corpus du RAG. Les données entrent, rien ne sort."
+
+[[lien]]
+de = "utilisateur"
+vers = "front"
+donnees = "sante"
+[[lien]]
+de = "front"
+vers = "gateway"
+donnees = "sante"
+[[lien]]
+de = "gateway"
+vers = "produits"
+donnees = "sante"
+[[lien]]
+de = "gateway"
+vers = "rag"
+donnees = "sante"
+[[lien]]
+de = "gateway"
+vers = "chat"
+donnees = "sante"
+[[lien]]
+de = "gateway"
+vers = "scanner"
+donnees = "perso"
+[[lien]]
+de = "gateway"
+vers = "labo"
+donnees = "tech"
+[[lien]]
+de = "produits"
+vers = "postgres"
+donnees = "tech"
+[[lien]]
+de = "produits"
+vers = "chroma"
+donnees = "tech"
+[[lien]]
+de = "rag"
+vers = "chroma"
+donnees = "tech"
+[[lien]]
+de = "produits"
+vers = "journaux"
+donnees = "tech"
+[[lien]]
+de = "chat"
+vers = "fichiers"
+donnees = "tech"
+[[lien]]
+de = "produits"
+vers = "MODELE"
+donnees = "sante"
+[[lien]]
+de = "rag"
+vers = "MODELE"
+donnees = "sante"
+[[lien]]
+de = "chat"
+vers = "MODELE"
+donnees = "sante"
+[[lien]]
+de = "scanner"
+vers = "MODELE"
+donnees = "perso"
+[[lien]]
+de = "donnees"
+vers = "postgres"
+donnees = "tech"
+[[lien]]
+de = "donnees"
+vers = "fichiers"
+donnees = "tech"
+[[lien]]
+de = "off"
+vers = "donnees"
+donnees = "entrant"
+[[lien]]
+de = "off"
+vers = "image"
+donnees = "entrant"
+[[lien]]
+de = "sites"
+vers = "rag"
+donnees = "entrant"
+
+# --- Les parcours : le chemin d'une demande de l'utilisateur à travers le schéma -------------------
+#
+# Un parcours par action que l'application propose vraiment (une page du front). Chaque étape suit un
+# lien de la carte, dans un sens ou dans l'autre (retour = true : la réponse qui revient).
+# donnees : ce qui passe à CETTE étape (sante | perso | tech), pas le type le plus sensible du lien.
+# montre : ce que devient la demande à cette étape. Exemples écrits à la main : aucune vraie donnée.
+
+[[parcours]]
+id = "question"
+titre = "Poser une question à l'assistant"
+page = "Accueil"
+exemple = "« Le Nutella, c'est un bon goûter pour mon fils ? »"
+
+[[parcours.etape]]
+de = "utilisateur"
+vers = "front"
+donnees = "sante"
+montre = "La question, tapée en texte libre : elle peut parler de santé, même sans qu'on le demande."
+
+[[parcours.etape]]
+de = "front"
+vers = "gateway"
+donnees = "sante"
+montre = "POST /api/chat/api/chat {\"question\": \"…\"}. Le fil de la conversation reste à l'écran : il n'est pas renvoyé."
+
+[[parcours.etape]]
+de = "gateway"
+vers = "chat"
+donnees = "sante"
+montre = "Le routeur transmet. Avant tout modèle, le code refuse une question médicale (mots-clés) ou trop longue (500 caractères)."
+
+[[parcours.etape]]
+de = "chat"
+vers = "MODELE"
+donnees = "sante"
+montre = "Le prompt système et la question partent au modèle, avec un seul outil permis : chercher_produit."
+
+[[parcours.etape]]
+de = "chat"
+vers = "fichiers"
+donnees = "tech"
+montre = "Le modèle demande l'outil ; chat contrôle les arguments, puis DuckDB cherche « nutella » dans le Parquet. Seul le nom du produit sert à la recherche."
+
+[[parcours.etape]]
+de = "chat"
+vers = "MODELE"
+donnees = "sante"
+montre = "Les fiches trouvées repartent au modèle, qui rédige la réponse."
+
+[[parcours.etape]]
+de = "chat"
+vers = "gateway"
+retour = true
+donnees = "sante"
+montre = "Contrôle de sortie : chaque chiffre de la réponse doit venir d'une fiche, sinon un avertissement est ajouté. Retour {reponse, outils}."
+
+[[parcours.etape]]
+de = "gateway"
+vers = "front"
+retour = true
+donnees = "sante"
+montre = "La réponse et la liste des outils appelés (visible en mode dev)."
+
+[[parcours.etape]]
+de = "front"
+vers = "utilisateur"
+retour = true
+donnees = "sante"
+montre = "La bulle de l'assistant s'affiche sous la question."
+
+[[parcours]]
+id = "produit"
+titre = "Chercher un produit"
+page = "Chercher un produit"
+exemple = "« nutella », ou un code-barres"
+
+[[parcours.etape]]
+de = "utilisateur"
+vers = "front"
+donnees = "tech"
+montre = "Un nom de produit ou un code-barres : rien sur la personne."
+
+[[parcours.etape]]
+de = "front"
+vers = "gateway"
+donnees = "tech"
+montre = "GET /api/chat/api/produits?q=nutella"
+
+[[parcours.etape]]
+de = "gateway"
+vers = "chat"
+donnees = "tech"
+montre = "La recherche directe de chat, sans modèle de langage (environ 10 ms)."
+
+[[parcours.etape]]
+de = "chat"
+vers = "fichiers"
+donnees = "tech"
+montre = "DuckDB cherche dans le catalogue Parquet. Un seul résultat : il est choisi d'office."
+
+[[parcours.etape]]
+de = "gateway"
+vers = "produits"
+donnees = "tech"
+montre = "Le front demande la fiche du code trouvé : GET /api/produits/api/v1/products/{code}, puis /score et /substitutes?n=5."
+
+[[parcours.etape]]
+de = "produits"
+vers = "postgres"
+donnees = "tech"
+montre = "La fiche et le Nutri-Score expliqué sont lus dans PostgreSQL. Les substituts viennent du moteur de substitution, calculé en mémoire au démarrage depuis la même base."
+
+[[parcours.etape]]
+de = "produits"
+vers = "gateway"
+retour = true
+donnees = "tech"
+montre = "La fiche, le score expliqué et cinq alternatives."
+
+[[parcours.etape]]
+de = "gateway"
+vers = "front"
+retour = true
+donnees = "tech"
+montre = "Si produits ne répond pas (base arrêtée), le front garde la fiche de l'étape 4 : le parcours continue en mode réduit."
+
+[[parcours.etape]]
+de = "front"
+vers = "utilisateur"
+retour = true
+donnees = "tech"
+montre = "La lettre du produit, la meilleure alternative mise en avant, puis le détail."
+
+[[parcours]]
+id = "scanner"
+titre = "Scanner une étiquette"
+page = "Scanner"
+exemple = "une photo du tableau nutritionnel d'un paquet de biscuits"
+
+[[parcours.etape]]
+de = "utilisateur"
+vers = "front"
+donnees = "perso"
+montre = "Une photo : elle peut montrer plus que l'étiquette (une main, un visage, une adresse)."
+
+[[parcours.etape]]
+de = "front"
+vers = "gateway"
+donnees = "perso"
+montre = "POST /api/scanner/etiquettes, la photo en multipart (champ « image »)."
+
+[[parcours.etape]]
+de = "gateway"
+vers = "scanner"
+donnees = "perso"
+montre = "Le scanner vérifie le format (JPEG, PNG ou WebP) et met la photo en base64."
+
+[[parcours.etape]]
+de = "scanner"
+vers = "MODELE"
+donnees = "perso"
+montre = "La photo part au modèle de vision avec la consigne de lecture. En mode distant, elle sort de la machine."
+
+[[parcours.etape]]
+de = "scanner"
+vers = "gateway"
+retour = true
+donnees = "tech"
+montre = "Le texte du modèle est converti en nutriments, au format du contrat. La photo n'est pas gardée."
+
+[[parcours.etape]]
+de = "gateway"
+vers = "front"
+retour = true
+donnees = "tech"
+montre = "Les nutriments lus, et ce qui n'a pas pu l'être."
+
+[[parcours.etape]]
+de = "front"
+vers = "utilisateur"
+retour = true
+donnees = "tech"
+montre = "Les valeurs lues, à vérifier par l'utilisateur."

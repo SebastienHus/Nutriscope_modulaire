@@ -1,0 +1,741 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carte de conformité NutriScope</title>
+<!--
+  Gabarit de la page de conformité, servi par GET /carte (dossier.app). Le serveur remplace la ligne
+  DONNEES ci-dessous par le JSON de Dossier.page() : la page ne contient aucune règle ni aucun état.
+  Aucune ressource externe : la page doit s'afficher sans réseau (polices système).
+-->
+<style>
+:root {
+  --ground: #eef2f3; --paper: #ffffff; --ink: #142126; --ink-2: #44575e; --ink-3: #7d9096;
+  --line: #cfdadd; --zone: #f6f9f9; --zone-line: #b9c9cd; --accent: #0e7c74; --accent-soft: #dcefed;
+  --ok: #2f7d3f; --ok-soft: #e3f2e5; --ko: #c0352b; --ko-soft: #fbe7e5; --todo: #0e7c74;
+  --weak: #b26b00; --weak-soft: #fbefd9; --sante: #b0285c; --perso: #c07a0a; --tech: #93a3a8;
+  --ia: #5b4bc4; --ia-soft: #ebe8fa;
+  --font-text: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  --font-loi: Georgia, "Times New Roman", serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #0d1416; --paper: #142024; --ink: #e2ecee; --ink-2: #a3b6bb; --ink-3: #6c8288;
+    --line: #26363b; --zone: #111b1e; --zone-line: #2f4349; --accent: #3fbfb3; --accent-soft: #123532;
+    --ok: #5cc06e; --ok-soft: #14301a; --ko: #f0695c; --ko-soft: #3a1714; --todo: #3fbfb3;
+    --weak: #e5a63a; --weak-soft: #33260c; --sante: #ec6a9b; --perso: #e5a63a; --tech: #5f7378;
+    --ia: #a396f5; --ia-soft: #231f45;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--ground); color: var(--ink); font-family: var(--font-text); font-size: 15px; line-height: 1.5; padding: 0 16px; }
+.page { max-width: 1400px; margin: 0 auto; padding-block: 16px 32px; display: grid; gap: 16px; }
+header { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; justify-content: space-between; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+h1 { margin: 2px 0 0; font-size: 24px; }
+.lede { margin: 4px 0 0; color: var(--ink-2); max-width: 70ch; }
+.mode { display: grid; gap: 6px; justify-items: end; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--paper); }
+.seg button { font: 600 14px var(--font-text); padding: 8px 14px; border: 0; background: transparent; color: var(--ink-2); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+button:focus-visible, .node:focus-visible, select:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.verif { font-family: var(--font-mono); font-size: 12px; color: var(--ink-3); }
+.verif.jamais { color: var(--weak); }
+.expos { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; }
+.expos strong { font-size: 14px; margin-right: 4px; }
+.expo { display: inline-flex; gap: 6px; align-items: center; font: 500 13px var(--font-text); border-radius: 999px; padding: 4px 10px; border: 1px solid var(--line); background: var(--zone); color: var(--ink); cursor: pointer; }
+.expo i { width: 9px; height: 9px; border-radius: 50%; background: var(--perso); }
+.expo.sortie i { background: var(--ko); }
+.board { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: grid; gap: 10px; }
+.scroll { overflow-x: auto; }
+svg.map { display: block; width: 100%; min-width: 760px; height: auto; font-family: var(--font-text); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; color: var(--ink-2); padding: 0 4px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend b { display: inline-block; width: 22px; height: 0; border-top: 3px solid; }
+.legend i { width: 12px; height: 12px; border-radius: 3px; background: var(--ia); }
+.node { cursor: pointer; }
+.node rect.box { fill: var(--paper); stroke: var(--zone-line); stroke-width: 1.2; }
+.node.ext rect.box { fill: var(--zone); stroke-dasharray: 4 3; }
+.node.job rect.box { fill: var(--zone); }
+.node:hover rect.box { stroke: var(--accent); }
+.node.sel rect.box { stroke: var(--accent); stroke-width: 2.4; }
+.node.dim { opacity: .32; }
+.node .nm { font-weight: 600; font-size: 15px; fill: var(--ink); }
+.node .sb { font-family: var(--font-mono); font-size: 11px; fill: var(--ink-3); }
+.node .iatag rect { fill: var(--ia); }
+.node .iatag text { font: 700 9.5px var(--font-mono); fill: #fff; }
+.node .cnt text { font: 700 10px var(--font-mono); fill: #fff; }
+.node .cnt circle { fill: var(--ko); }
+.chip rect { fill: var(--accent-soft); }
+.chip text { font-family: var(--font-mono); font-size: 11px; fill: var(--accent); }
+.zone rect { fill: var(--zone); stroke: var(--zone-line); stroke-dasharray: 6 4; }
+.zone text, .band { font-family: var(--font-mono); font-size: 11px; fill: var(--ink-3); letter-spacing: .04em; }
+.edge { fill: none; stroke-width: 2.2; }
+.edge.sante { stroke: var(--sante); } .edge.perso { stroke: var(--perso); }
+.edge.tech { stroke: var(--tech); stroke-width: 1.6; }
+.edge.entrant { stroke: var(--tech); stroke-width: 1.4; stroke-dasharray: 3 4; }
+.edge.dim { opacity: .12; }
+.mk circle.halo { fill: var(--ko); opacity: .18; }
+.mk circle.dot { fill: var(--ko); stroke: var(--paper); stroke-width: 2; }
+.mk.collecte circle.halo, .mk.collecte circle.dot { fill: var(--perso); }
+.mk text { font: 700 10px var(--font-mono); fill: #fff; }
+@media (prefers-reduced-motion: no-preference) {
+  .mk circle.halo { animation: pulse 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes pulse { 50% { transform: scale(1.5); opacity: .05; } }
+}
+/* Parcours : le chemin d'une demande de l'utilisateur */
+.parcours-bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 0 4px; }
+.parcours-bar strong { font-size: 14px; }
+.parcours-bar .ex { font-size: 12.5px; color: var(--ink-3); }
+.rejouer { font: 600 13px var(--font-text); border: 1px solid var(--accent); color: var(--accent); background: var(--accent-soft); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+.pedge { fill: none; stroke-width: 4; stroke-linecap: round; cursor: pointer; }
+.pedge.sante { stroke: var(--sante); } .pedge.perso { stroke: var(--perso); } .pedge.tech { stroke: var(--ink-3); }
+.pedge.retour { stroke-dasharray: 7 6; }
+.pedge.actif { stroke-width: 6.5; }
+.pedge.passe { opacity: .35; }
+.badge { cursor: pointer; }
+.badge rect { fill: var(--ink-3); stroke: var(--paper); stroke-width: 2; }
+.badge.sante rect { fill: var(--sante); } .badge.perso rect { fill: var(--perso); }
+.badge.actif rect { stroke: var(--accent); stroke-width: 3.5; }
+.badge text { font: 700 11px var(--font-mono); fill: #fff; }
+.voyageur { fill: var(--accent); stroke: var(--paper); stroke-width: 3; }
+ol.etapes { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+ol.etapes li { display: grid; grid-template-columns: 28px 1fr; gap: 2px 10px; align-items: start; padding: 8px 10px; border-radius: 8px; background: var(--zone); border: 1px solid transparent; cursor: pointer; }
+ol.etapes li.actif { border-color: var(--accent); background: var(--accent-soft); }
+ol.etapes .no { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 700 12px var(--font-mono); color: #fff; background: var(--ink-3); }
+ol.etapes .no.sante { background: var(--sante); } ol.etapes .no.perso { background: var(--perso); }
+ol.etapes .qui { font-weight: 600; font-size: 14px; }
+ol.etapes .qui .ret { font: 600 10.5px var(--font-mono); color: var(--ink-3); margin-left: 6px; letter-spacing: .04em; }
+ol.etapes .quoi { grid-column: 2; font-size: 13.5px; color: var(--ink-2); }
+.panel { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: grid; gap: 18px; scroll-margin-top: 12px; }
+.head { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: start; justify-content: space-between; }
+.panel-top { display: grid; gap: 4px; max-width: 60ch; }
+.panel h2 { margin: 0; font-size: 26px; }
+.sub { font-family: var(--font-mono); font-size: 13px; color: var(--ink-3); }
+.desc { margin: 4px 0 0; color: var(--ink-2); }
+.head-right { display: grid; gap: 10px; min-width: min(100%, 340px); }
+label.pick { display: grid; gap: 4px; font-size: 12px; color: var(--ink-3); }
+select { font: 500 14px var(--font-text); padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--zone); color: var(--ink); }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.pill { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: var(--zone); color: var(--ink-2); border: 1px solid var(--line); }
+.pill.sante { color: var(--sante); border-color: currentColor; } .pill.perso { color: var(--perso); border-color: currentColor; } .pill.ia { color: var(--ia); border-color: currentColor; }
+.declare { font-size: 12px; color: var(--ink-3); }
+.declare code { font-family: var(--font-mono); }
+.cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 860px) { .cols { grid-template-columns: 1fr; } }
+.col { border-radius: 10px; background: var(--zone); padding: 12px; display: grid; gap: 8px; align-content: start; }
+.col-h { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; padding: 2px 2px 6px; }
+.col-h .n { margin-left: auto; font-variant-numeric: tabular-nums; font-size: 20px; }
+.col.ko .col-h { color: var(--ko); } .col.todo .col-h { color: var(--todo); } .col.ok .col-h { color: var(--ok); }
+.sym { width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 13px; font-weight: 700; flex: none; }
+.col.ok .sym { background: var(--ok-soft); color: var(--ok); } .col.ko .sym { background: var(--ko); color: #fff; } .col.todo .sym { border: 2.5px solid var(--todo); }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; display: grid; gap: 6px; }
+.col.ko .card { border-left: 4px solid var(--ko); }
+.card .top { display: flex; gap: 8px; align-items: baseline; justify-content: space-between; }
+.card .t { font-size: 15.5px; font-weight: 600; }
+.vtag { font: 600 10px var(--font-mono); letter-spacing: .05em; padding: 1px 6px; border-radius: 4px; background: var(--zone); color: var(--ink-3); white-space: nowrap; }
+.vtag.ia { background: var(--ia-soft); color: var(--ia); }
+.card .w { font-size: 13.5px; color: var(--ink-2); }
+.card .w b { color: var(--ink); font-weight: 600; }
+.card.changed { animation: flash 1.4s ease-out; }
+@keyframes flash { from { box-shadow: 0 0 0 3px var(--ko); } }
+.force { justify-self: start; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+.force.forte { background: var(--ok-soft); color: var(--ok); } .force.moyenne { background: var(--accent-soft); color: var(--accent); } .force.faible { background: var(--weak-soft); color: var(--weak); }
+.reverif { justify-self: start; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--weak-soft); color: var(--weak); }
+.proofs { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.proofs li { display: grid; grid-template-columns: 62px 1fr; gap: 8px; align-items: baseline; font-size: 12.5px; }
+.ptype { font: 700 10px var(--font-mono); letter-spacing: .05em; text-align: center; padding: 2px 4px; border-radius: 4px; background: var(--zone); color: var(--ink-2); border: 1px solid var(--line); }
+.ptype.test, .ptype.sonde { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+.ptype.adr, .ptype.doc, .ptype.capture { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.ptype.code { background: var(--weak-soft); color: var(--weak); border-color: transparent; }
+.proofs code, .vlist code { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink); overflow-wrap: anywhere; }
+.proofs .d { color: var(--ink-3); }
+.pst { font: 600 11px var(--font-mono); margin-left: 4px; }
+.pst.passe, .pst.present, .pst.ok { color: var(--ok); } .pst.echec, .pst.absent, .pst.ko { color: var(--ko); } .pst.non_verifie, .pst.a_reverifier { color: var(--weak); }
+.attendu { font-size: 12.5px; color: var(--ink-2); border-top: 1px dashed var(--line); padding-top: 6px; }
+.attendu b { color: var(--ink); font-weight: 600; }
+.refs { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; font-size: 12px; color: var(--ink-3); }
+.linkbtn { font: 500 12px var(--font-mono); color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+a.linkbtn { display: inline; }
+.fichebtn { justify-self: start; font: 600 13px var(--font-text); color: var(--accent); background: var(--accent-soft); border: 0; border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+.empty { font-size: 13.5px; color: var(--ink-3); padding: 4px 2px; }
+details.na { border-top: 1px solid var(--line); padding-top: 12px; }
+details.na summary { cursor: pointer; font-size: 14.5px; color: var(--ink-2); font-weight: 500; }
+details.na ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 18px; }
+details.na li { font-size: 13.5px; color: var(--ink-3); }
+details.na li b { color: var(--ink-2); font-weight: 600; }
+.info { font-size: 14px; color: var(--ink-2); background: var(--zone); border-radius: 8px; padding: 12px; margin: 0; }
+.keybox { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--ink-2); }
+.keybox span { display: inline-flex; gap: 6px; align-items: center; }
+.scrim { position: fixed; inset: 0; background: rgba(8, 18, 22, .38); z-index: 20; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(600px, 100%); background: var(--paper); border-left: 1px solid var(--line); z-index: 21; overflow-y: auto; padding: 20px 22px 28px 24px; display: grid; gap: 18px; align-content: start; box-shadow: -10px 0 30px rgba(0, 0, 0, .18); }
+.dtop { display: flex; justify-content: space-between; gap: 12px; align-items: start; }
+.drawer h2 { margin: 4px 0 0; font-size: 21px; line-height: 1.25; }
+.close { font: 600 14px var(--font-text); border: 1px solid var(--line); background: var(--zone); color: var(--ink); border-radius: 8px; padding: 6px 12px; cursor: pointer; flex: none; }
+.drawer h3 { font: 600 12px var(--font-mono); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); margin: 0 0 8px; }
+.drawer p { margin: 0 0 8px; }
+.drawer ul { margin: 0 0 8px; padding-left: 20px; }
+.officiel { background: var(--zone); border-left: 3px solid var(--ink-3); border-radius: 0 8px 8px 0; padding: 10px 12px; display: grid; gap: 6px; font-family: var(--font-loi); font-size: 15px; line-height: 1.55; max-height: 420px; overflow-y: auto; }
+.par { display: grid; grid-template-columns: 58px 1fr; gap: 8px; padding: 4px 6px; border-radius: 6px; }
+.par.point { padding-left: 24px; }
+.par.hl { background: var(--accent-soft); }
+.par .num { font: 600 11.5px var(--font-mono); color: var(--ink-3); padding-top: 3px; }
+.srcline { font: 12px var(--font-mono); color: var(--ink-3); overflow-wrap: anywhere; }
+.statut { justify-self: start; display: inline-block; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: var(--weak-soft); color: var(--weak); }
+.statut.relu, .statut.valide { background: var(--ok-soft); color: var(--ok); }
+.backs { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.backs li { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 14px; }
+.modbtn { font: 500 12.5px var(--font-mono); border: 1px solid var(--line); background: var(--zone); color: var(--ink); border-radius: 6px; padding: 2px 8px; cursor: pointer; }
+.modbtn.ko { border-color: var(--ko); color: var(--ko); } .modbtn.ok { border-color: var(--ok); color: var(--ok); }
+.vlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.vlist li { display: grid; grid-template-columns: 62px 1fr; gap: 4px 10px; font-size: 14px; }
+.vlist .why { grid-column: 2; color: var(--ink-2); font-size: 13.5px; }
+.manque { color: var(--ko); }
+.vtag.acces { background: var(--accent-soft); color: var(--accent); }
+footer { font-size: 12.5px; color: var(--ink-3); }
+
+/* Deux vues : la carte, et les textes officiels (onglet par texte, bascule clair / officiel) */
+.vues { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--line); }
+.vues button { font: 600 14.5px var(--font-text); padding: 9px 14px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--ink-2); cursor: pointer; margin-bottom: -1px; }
+.vues button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+.textes { display: grid; gap: 16px; }
+.t-barre { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; }
+.retour { font: 600 13.5px var(--font-text); border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+.onglets { display: flex; flex-wrap: wrap; gap: 6px; }
+.onglets button { font: 600 14px var(--font-text); padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); color: var(--ink-2); cursor: pointer; }
+.onglets button[aria-selected="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.t-feuille { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: grid; gap: 18px; }
+.t-entete { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: start; justify-content: space-between; }
+.t-entete h2 { margin: 2px 0 4px; font-size: 22px; max-width: 60ch; }
+.foi { font-size: 13px; color: var(--ink-2); background: var(--zone); border-radius: 8px; padding: 8px 12px; margin: 0; }
+.foi a, .liens a { color: var(--accent); }
+.presentation { border-radius: 10px; background: var(--accent-soft); padding: 16px 18px; display: grid; gap: 8px; }
+.phrase { font-size: 17px; font-weight: 600; line-height: 1.45; margin: 0; }
+.prose { font-size: 15.5px; line-height: 1.6; max-width: 72ch; }
+.prose p { margin: 0 0 10px; } .prose ul { margin: 0 0 10px; padding-left: 22px; } .prose li { margin-bottom: 4px; }
+.prose code { font-family: var(--font-mono); font-size: 13px; }
+.pour { border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; }
+.pour h4, .pt h4 { margin: 0 0 6px; font: 600 12px var(--font-mono); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); }
+.sommaire { display: flex; flex-wrap: wrap; gap: 6px; }
+.sommaire button { font: 500 13px var(--font-text); border: 1px solid var(--line); background: var(--zone); color: var(--ink); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+.pt { border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: grid; gap: 12px; scroll-margin-top: 12px; }
+.pt.vise { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.pt-tete { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; justify-content: space-between; }
+.pt-tete h3 { margin: 0; font-size: 19px; }
+.pt-num { font: 600 12px var(--font-mono); color: var(--ink-3); }
+.regles-pt { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.regles-pt li { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 14px; }
+.pt-actions { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.btn-off { font: 600 13px var(--font-text); color: var(--ink); background: var(--zone); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+.btn-off[aria-expanded="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.recherche { display: grid; gap: 4px; font-size: 12px; color: var(--ink-3); max-width: 420px; }
+.recherche input { font: 15px var(--font-text); padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--zone); color: var(--ink); }
+details.art { border-top: 1px solid var(--line); padding: 8px 0; scroll-margin-top: 12px; }
+details.art > summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; font-size: 15px; list-style-position: outside; }
+details.art > summary b { font-family: var(--font-mono); font-size: 13px; white-space: nowrap; }
+details.art .officiel { margin-top: 10px; max-height: none; }
+details.art.vise > summary { color: var(--accent); }
+.badge-clair { font: 600 11.5px var(--font-text); color: var(--accent); background: var(--accent-soft); border: 0; border-radius: 999px; padding: 2px 9px; cursor: pointer; }
+.compte { font-size: 13px; color: var(--ink-3); }
+.liens { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 15px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div>
+      <div class="eyebrow">NutriScope modulaire · dossier de conformité</div>
+      <h1>Carte de conformité</h1>
+      <p class="lede">Clique sur un composant du schéma : les règles qui le concernent, ce qui est en place et ce qui le prouve. Chaque règle renvoie à son explication en clair, puis au texte officiel ; chaque coche verte à sa fiche de mesure.</p>
+    </div>
+    <div class="mode">
+      <div class="seg" role="group" aria-label="Où tournent les modèles">
+        <button id="m-local" aria-pressed="true">Modèles en local</button>
+        <button id="m-distant" aria-pressed="false">Modèles distants</button>
+      </div>
+      <span id="verif" class="verif"></span>
+    </div>
+  </header>
+  <nav class="vues" role="tablist" aria-label="Vues">
+    <button role="tab" id="v-carte" aria-selected="true">Carte de conformité</button>
+    <button role="tab" id="v-textes" aria-selected="false">Textes officiels</button>
+  </nav>
+  <section class="textes" id="vue-textes" hidden>
+    <div class="t-barre">
+      <button class="retour" id="retour">← Retour à la carte</button>
+      <div class="onglets" id="onglets" role="tablist" aria-label="Textes"></div>
+    </div>
+    <div class="t-feuille" id="t-feuille"></div>
+  </section>
+  <div id="vue-carte" style="display:contents">
+  <div class="expos" id="expos" aria-live="polite"></div>
+  <section class="board" aria-label="Schéma de l'architecture">
+    <div class="parcours-bar" id="parcours-bar"></div>
+    <div class="scroll"><svg class="map" id="map" viewBox="0 0 1000 640" role="img" aria-label="Architecture NutriScope"></svg></div>
+    <div class="legend">
+      <span><b style="border-color:var(--sante)"></b>texte libre, données de santé possibles</span>
+      <span><b style="border-color:var(--perso)"></b>données personnelles</span>
+      <span><b style="border-color:var(--tech)"></b>technique ou catalogue</span>
+      <span><b style="border-color:var(--tech);border-top-style:dotted"></b>données publiques entrantes</span>
+      <span><i></i>système d'IA (AI Act)</span>
+    </div>
+    <ol class="etapes" id="etapes" aria-live="polite" hidden></ol>
+  </section>
+  <section class="panel" id="panel" aria-live="polite"><div id="fiche"></div></section>
+  </div>
+  <div id="scrim" class="scrim" hidden></div>
+  <aside id="drawer" class="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="dtitle"></aside>
+  <footer id="pied"></footer>
+</div>
+<script>
+const D = /*__DONNEES__*/null;
+
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const NOEUDS = D.noeuds, PAR_ID = Object.fromEntries(D.noeuds.map(n => [n.id, n]));
+const REGLES = Object.fromEntries(D.regles.map(r => [r.id, r]));
+const VOLETS = { rgpd:'RGPD', ia:'IA', acces:'Accessibilité', licence:'Licences' };
+const REF = D.referentiel, TEXTE = Object.fromEntries(REF.map(t => [t.cle, t]));
+const POINTS = Object.fromEntries(REF.flatMap(t => t.points.map(p => [p.cle, { ...p, texte: t.cle }])));
+const STATUT_PREUVE = { passe:'test passé', echec:'test en échec', absent:'introuvable', non_verifie:'pas encore vérifié',
+  present:'présent', a_reverifier:'modifié depuis la validation', ok:'sonde ok', ko:'sonde en échec' };
+const FORCE_TXT = { forte:'preuve forte : rejouée à chaque vérification', moyenne:'preuve documentée', faible:'preuve faible : du code seul, sans test' };
+let mode = 'local', selected = 'produits', volet = 'tout', previous = {};
+if (!PAR_ID[selected]) selected = NOEUDS.find(n => n.faits)?.id;
+
+const etats = id => (D.etats[mode][id] || []);
+const modeleId = () => (NOEUDS.find(n => n.modele === mode) || {}).id;
+const svg = document.getElementById('map');
+
+function anchor(n, side) {
+  const [x, y, w, h] = n.position;
+  return side === 'r' ? [x + w, y + h / 2] : side === 'l' ? [x, y + h / 2] : side === 't' ? [x + w / 2, y] : [x + w / 2, y + h];
+}
+function pathFor(a, b) {
+  const [ax, ay, aw, ah] = a.position, [bx, by, bw, bh] = b.position;
+  const dx = (bx + bw / 2) - (ax + aw / 2), dy = (by + bh / 2) - (ay + ah / 2);
+  if (Math.abs(dx) > (aw + bw) / 2 - 10) {
+    const p = anchor(a, dx > 0 ? 'r' : 'l'), q = anchor(b, dx > 0 ? 'l' : 'r');
+    const k = Math.max(30, Math.abs(q[0] - p[0]) * .45) * Math.sign(dx);
+    return `M${p[0]},${p[1]} C${p[0] + k},${p[1]} ${q[0] - k},${q[1]} ${q[0]},${q[1]}`;
+  }
+  const p = anchor(a, dy > 0 ? 'b' : 't'), q = anchor(b, dy > 0 ? 't' : 'b');
+  const k = Math.max(30, Math.abs(q[1] - p[1]) * .45) * Math.sign(dy);
+  return `M${p[0]},${p[1]} C${p[0]},${p[1] + k} ${q[0]},${q[1] - k} ${q[0]},${q[1]}`;
+}
+function marker(x, y, cls, txt, title) {
+  return `<g class="mk ${cls}"><title>${esc(title)}</title><circle class="halo" cx="${x}" cy="${y}" r="13"/><circle class="dot" cx="${x}" cy="${y}" r="8"/><text x="${x}" y="${y + 3.5}" text-anchor="middle">${txt}</text></g>`;
+}
+
+// ---- Parcours : le chemin d'une demande de l'utilisateur (carte.toml, [[parcours]]) ----
+const PARCOURS = D.parcours || [];
+let parcoursId = null, etapeActive = null, joue = false, jeton = 0;
+const resoudre = id => id === 'MODELE' ? modeleId() : id;
+function etapesActives() {
+  const p = PARCOURS.find(x => x.id === parcoursId);
+  return p ? p.etapes.map(e => ({ ...e, de: resoudre(e.de), vers: resoudre(e.vers) })) : null;
+}
+
+function draw() {
+  const liens = D.liens.map(l => ({ ...l, vers: l.vers === 'MODELE' ? modeleId() : l.vers })).filter(l => PAR_ID[l.de] && PAR_ID[l.vers]);
+  const P = etapesActives();
+  const related = new Set(P ? P.flatMap(e => [e.de, e.vers]) : [selected]);
+  if (!P) liens.forEach(l => { if (l.de === selected) related.add(l.vers); if (l.vers === selected) related.add(l.de); });
+  let h = `<g class="zone"><rect x="140" y="14" width="660" height="612" rx="14"/><text x="156" y="34">LA MACHINE · RÉSEAU DOCKER</text></g>
+    <g class="zone"><rect x="818" y="14" width="172" height="612" rx="14"/><text x="832" y="34">HORS DE LA MACHINE</text></g>
+    <text class="band" x="160" y="512">HORS LIGNE : JOBS ET BIBLIOTHÈQUES</text>`;
+  liens.forEach((l, i) => { h += `<path id="e${i}" class="edge ${l.donnees}${!P && (l.de === selected || l.vers === selected) ? '' : ' dim'}" d="${pathFor(PAR_ID[l.de], PAR_ID[l.vers])}"/>`; });
+  (P || []).forEach((e, i) => {
+    const etat = i === etapeActive ? ' actif' : etapeActive !== null && i < etapeActive ? ' passe' : '';
+    h += `<path id="p${i}" data-etape="${i}" class="pedge ${e.donnees}${e.retour ? ' retour' : ''}${etat}" d="${pathFor(PAR_ID[e.de], PAR_ID[e.vers])}"><title>${i + 1}. ${esc(e.montre)}</title></path>`;
+  });
+  NOEUDS.forEach(n => {
+    const [x, y, w, hh] = n.position;
+    const off = n.modele && n.modele !== mode;
+    const cls = ['node', n.genre === 'externe' ? 'ext' : '', n.genre === 'job' ? 'job' : '', n.id === selected && related.has(n.id) ? 'sel' : '', (!related.has(n.id) || off) ? 'dim' : ''].join(' ');
+    const ko = etats(n.id).filter(e => e.etat === 'ko').length;
+    h += `<g class="${cls}" data-id="${esc(n.id)}" tabindex="0" role="button" aria-label="${esc(n.nom)}${ko ? `, ${ko} à corriger` : ''}">
+      <rect class="box" x="${x}" y="${y}" width="${w}" height="${hh}" rx="8"/>
+      <text class="nm" x="${x + 10}" y="${y + 21}">${esc(n.nom)}</text><text class="sb" x="${x + 10}" y="${y + 37}">${esc(n.sous_titre)}</text>`;
+    if ((n.faits || []).includes('ia') || n.modele === 'distant') h += `<g class="iatag"><rect x="${x + w - 26}" y="${y + 7}" width="20" height="14" rx="3"/><text x="${x + w - 16}" y="${y + 17.5}" text-anchor="middle">IA</text></g>`;
+    if (ko) h += `<g class="cnt"><circle cx="${x + 8}" cy="${y + hh - 8}" r="8"/><text x="${x + 8}" y="${y + hh - 4.5}" text-anchor="middle">${ko}</text></g>`;
+    (n.puces || []).forEach((c, j) => { const cy = y + 50 + j * 26; h += `<g class="chip"><rect x="${x + 10}" y="${cy}" width="${w - 20}" height="20" rx="4"/><text x="${x + 18}" y="${cy + 14}">${esc(c)}</text></g>`; });
+    h += `</g>`;
+  });
+  svg.innerHTML = h;
+  let m = '';
+  if (P) {
+    // Un numéro par paire de composants : l'aller et le retour sur le même lien partagent leur pastille (« 2 · 8 »)
+    const groupes = new Map();
+    P.forEach((e, i) => { const k = [e.de, e.vers].sort().join('|'); groupes.set(k, [...(groupes.get(k) || []), i]); });
+    for (const nums of groupes.values()) {
+      const p = svg.querySelector('#p' + nums[0]), pt = p.getPointAtLength(p.getTotalLength() / 2);
+      const txt = nums.map(n => n + 1).join(' · '), w = 12 + txt.length * 7, actif = nums.includes(etapeActive);
+      const types = nums.map(n => P[n].donnees), type = ['sante', 'perso', 'tech'].find(t => types.includes(t));   // le plus sensible
+      m += `<g class="badge ${type}${actif ? ' actif' : ''}" data-etape="${actif ? etapeActive : nums[0]}"><rect x="${pt.x - w / 2}" y="${pt.y - 10}" width="${w}" height="20" rx="10"/><text x="${pt.x}" y="${pt.y + 4}" text-anchor="middle">${txt}</text></g>`;
+    }
+  }
+  D.expositions[mode].forEach(e => {
+    if (e.genre === 'sortie') {
+      const i = liens.findIndex(l => l.de === e.noeud && PAR_ID[l.vers].modele);
+      const p = svg.querySelector('#e' + i); if (!p) return;
+      const L = p.getTotalLength(); let best = null;
+      for (let s = 0; s <= 80; s++) { const pt = p.getPointAtLength(L * s / 80); if (!best || Math.abs(pt.x - 809) < Math.abs(best.x - 809)) best = pt; }
+      m += marker(best.x, best.y, 'sortie', '↗', e.texte);
+    } else {
+      const n = PAR_ID[e.noeud]; if (!n) return;
+      const [x, y, w] = n.position; m += marker(x + w - 4, y - 4, 'collecte', '!', e.texte);
+    }
+  });
+  svg.insertAdjacentHTML('beforeend', m);
+}
+
+// Le nom court d'un point du référentiel : « RGPD art. 9 », « RGAA thème 11 », « Licence ODbL »
+const pointLabel = cle => {
+  const [t, n] = cle.split(':'), texte = TEXTE[t], p = POINTS[cle];
+  if (!texte) return cle;
+  if (texte.format === 'lien') return p ? p.titre : n;
+  return `${texte.nom} ${texte.format === 'rgaa' ? 'thème' : 'art.'} ${n}`;
+};
+// Les sources d'une règle mènent à leur explication en clair ; le texte officiel est à un clic de là
+const sourcesHtml = r => {
+  const liens = (r.points || []).map(cle => {
+    const passages = (r.sources || []).filter(s => s.split('.')[0] === cle).map(s => s.split(':')[1]).filter(x => x !== cle.split(':')[1]);
+    return `<button class="linkbtn" data-point="${esc(cle)}" title="Voir l'explication en clair">${esc(pointLabel(cle))}${passages.length ? ` (${esc(passages.join(', '))})` : ''}</button>`;
+  });
+  return `<div class="refs">Source : ${liens.join('') || '—'}</div>`;
+};
+const proofList = ps => ps.length ? `<ul class="proofs">${ps.map(p => `<li><span class="ptype ${esc(p.type)}">${esc(p.type.toUpperCase())}</span><span><code>${esc(p.ref)}</code><span class="pst ${esc(p.statut)}">${esc(STATUT_PREUVE[p.statut] || p.statut)}</span>${p.montre ? ` <span class="d">· ${esc(p.montre)}</span>` : ''}</span></li>`).join('')}</ul>` : '';
+
+function renderPanel() {
+  const n = PAR_ID[selected];
+  const box = document.getElementById('fiche');
+  const pick = `<label class="pick" for="pick">Changer de composant<select id="pick">${NOEUDS.map(x => `<option value="${esc(x.id)}"${x.id === selected ? ' selected' : ''}>${esc(x.nom)}${x.faits ? '' : ' (hors projet)'}</option>`).join('')}</select></label>`;
+  if (!n.faits) {
+    box.innerHTML = `<div class="head"><div class="panel-top"><div class="eyebrow">Hors du projet</div><h2>${esc(n.nom)}</h2><div class="sub">${esc(n.sous_titre)}</div></div><div class="head-right">${pick}</div></div><p class="info">${esc(n.info)}</p>`;
+    box.querySelector('#pick').addEventListener('change', e => select(e.target.value, true));
+    return;
+  }
+  const all = etats(n.id), rows = volet === 'tout' ? all : all.filter(x => REGLES[x.regle].volet === volet);
+  const concerned = rows.filter(x => x.etat !== 'na'), na = rows.filter(x => x.etat === 'na');
+  const f = n.faits, pills = [];
+  if (f.includes('sante')) pills.push('<span class="pill sante">santé possible</span>');
+  if (f.includes('perso')) pills.push('<span class="pill perso">personnelles</span>');
+  if (f.includes('ia')) pills.push('<span class="pill ia">système d\'IA</span>');
+  if (f.includes('modele')) pills.push(`<span class="pill">${mode === 'local' ? 'modèle local' : 'modèle distant'}</span>`);
+  if (!f.includes('perso') && !f.includes('sante')) pills.push('<span class="pill">aucune donnée personnelle</span>');
+  const sym = { ok:'✓', ko:'✕', todo:'' };
+  const card = x => {
+    const r = REGLES[x.regle];
+    const changed = previous[selected] && previous[selected][x.regle] && previous[selected][x.regle] !== x.etat;
+    let body;
+    if (x.etat === 'ok') {
+      body = `<div class="w"><b>En place :</b> ${esc(x.texte)}</div>${proofList(x.preuves)}<span class="force ${x.force}">${FORCE_TXT[x.force] || ''}</span>${x.a_reverifier ? '<span class="reverif">une preuve a changé depuis la validation</span>' : ''}${x.fiche ? `<button class="fichebtn" data-fiche="${esc(x.fiche)}">Fiche de mesure ${esc(x.fiche)} ›</button>` : ''}`;
+    } else {
+      body = `<div class="w">${esc(x.texte || r.question)}</div>${x.preuves.length ? `<div class="w"><b>Preuves trouvées :</b></div>${proofList(x.preuves)}` : ''}${x.fiche ? `<button class="fichebtn" data-fiche="${esc(x.fiche)}">Fiche de mesure ${esc(x.fiche)} ›</button>` : ''}<div class="attendu"><b>Preuve attendue :</b> ${esc(r.attendu)}</div>`;
+    }
+    return `<div class="card${changed ? ' changed' : ''}" title="${esc(r.question)}"><div class="top"><span class="t">${esc(r.titre)}</span><span class="vtag ${r.volet}">${VOLETS[r.volet].toUpperCase()}</span></div>${body}${sourcesHtml(r)}</div>`;
+  };
+  const col = (k, titre, vide) => {
+    const items = concerned.filter(x => x.etat === k);
+    return `<div class="col ${k}"><div class="col-h"><span class="sym">${sym[k]}</span>${titre}<span class="n">${items.length}</span></div>${items.map(card).join('') || `<div class="empty">${vide}</div>`}</div>`;
+  };
+  const vbtn = (id, label) => `<button data-v="${id}" aria-pressed="${volet === id}">${label} · ${all.filter(x => x.etat !== 'na' && (id === 'tout' || REGLES[x.regle].volet === id)).length}</button>`;
+  box.innerHTML = `
+    <div class="head">
+      <div class="panel-top"><div class="eyebrow">${esc(n.genre === 'job' ? 'Job ou bibliothèque' : n.genre === 'stockage' ? 'Stockage' : 'Service')}${n.module ? ' · module' : ''}</div><h2>${esc(n.nom)}</h2><div class="sub">${esc(n.sous_titre)}</div><p class="desc">${esc(n.description)}</p><div class="pills">${pills.join('')}</div>
+        <div class="declare">Faits et constats déclarés dans <code>${esc(n.declare_dans)}</code></div></div>
+      <div class="head-right">${pick}<div class="seg" role="group" aria-label="Volet">${vbtn('tout','Tout')}${Object.entries(VOLETS).map(([id, label]) => vbtn(id, label)).join('')}</div></div>
+    </div>
+    ${concerned.length ? `<div class="cols">${col('ko', 'À corriger', 'Rien à corriger')}${col('todo', 'À faire', 'Rien en attente')}${col('ok', 'Respecté', "Rien de prouvé pour l'instant")}</div>` : `<p class="info">Aucune règle de ce volet ne s'applique à ${esc(n.nom)}.</p>`}
+    <div class="keybox"><span><span class="ptype test">TEST</span><span class="ptype sonde">SONDE</span> rejouées à chaque vérification</span>
+      <span><span class="ptype adr">ADR</span><span class="ptype doc">DOC</span><span class="ptype capture">CAPTURE</span> documentées</span>
+      <span><span class="ptype code">CODE</span> montre l'endroit, ne vérifie rien</span></div>
+    ${na.length ? `<details class="na"><summary>${na.length} règles ne concernent pas ${esc(n.nom)}</summary><ul>${na.map(x => `<li><b>${esc(REGLES[x.regle].titre)}</b> : ${esc(x.texte)}</li>`).join('')}</ul></details>` : ''}`;
+  box.querySelector('#pick').addEventListener('change', e => select(e.target.value, true));
+  box.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => { volet = b.dataset.v; renderPanel(); }));
+  previous[selected] = Object.fromEntries(all.map(x => [x.regle, x.etat]));
+}
+
+function renderExpos() {
+  const list = D.expositions[mode];
+  document.getElementById('expos').innerHTML = `<strong>${list.length} points d'exposition</strong>` +
+    list.map(e => `<button class="expo ${e.genre}" data-id="${esc(e.noeud)}"><i></i>${esc(e.texte)}</button>`).join('');
+}
+
+// ---- Tiroir : article officiel ou fiche de mesure ----
+const drawer = document.getElementById('drawer'), scrim = document.getElementById('scrim');
+let lastFocus = null;
+function openDrawer(html) { lastFocus = document.activeElement; drawer.innerHTML = html; drawer.hidden = false; scrim.hidden = false; drawer.scrollTop = 0; drawer.querySelector('.close').focus(); }
+function closeDrawer() { drawer.hidden = true; scrim.hidden = true; if (lastFocus) lastFocus.focus(); }
+const dhead = (eyebrow, titre) => `<div class="dtop"><div><div class="eyebrow">${eyebrow}</div><h2 id="dtitle">${titre}</h2></div><button class="close">Fermer</button></div>`;
+
+// ---- Vue « Textes officiels » : un onglet par texte, chacun en clair ou dans sa version officielle ----
+let vue = 'carte', texteCle = REF[0]?.cle, affichage = 'clair', scrollCarte = 0, filtre = '';
+const ouverts = new Set();          // les « Afficher le texte officiel » dépliés, par point
+
+// Un paragraphe officiel et ses points ; « vises » : les passages à surligner (ceux que citent les règles)
+function parHtml(p, texte, vises) {
+  const num = p.etiquette || (texte.format === 'cnil' ? `al. ${p.numero}` : p.id);
+  return `<div class="par${vises.has(p.id) ? ' hl' : ''}"><span class="num">${esc(num)}</span><span>${esc(p.texte)}</span></div>` +
+    p.points.map(q => `<div class="par point${vises.has(q.id) ? ' hl' : ''}"><span class="num">${esc(q.etiquette)}</span><span>${esc(q.texte)}</span></div>`).join('');
+}
+const articleOfficiel = (texte, numero) => texte.officiel.find(a => a.numero === numero);
+const officielHtml = (texte, a, vises = new Set()) =>
+  `<div class="officiel">${a.paragraphes.map(p => parHtml(p, texte, vises)).join('') || '<span class="srcline">article vide (abrogé ?)</span>'}</div>`;
+const statutHtml = x => x.statut === 'relu' ? `<span class="statut relu">Relu par ${esc(x.relu_par)}</span>`
+  : `<span class="statut">Explication à relire, pas un avis juridique</span>`;
+const sourceHtml = t => `<p class="foi">${t.format === 'lien' ? 'Texte non recopié ici : il se lit sur le site de la licence.'
+  : `${esc(t.cite)} · ${esc(t.version)}${t.recupere_le ? ` · récupéré le ${esc(t.recupere_le)}` : ''}`}
+  · Texte qui fait foi : <a href="${esc(t.lien)}" target="_blank" rel="noopener">${esc(t.lien.replace(/^https?:\/\//, '').split('/')[0])}</a></p>`;
+
+function regleLigne(id) {
+  const r = REGLES[id];
+  const mods = NOEUDS.filter(n => n.faits).map(n => [n, etats(n.id).find(e => e.regle === id)]).filter(([, e]) => e && e.etat !== 'na')
+    .map(([n, e]) => `<button class="modbtn ${e.etat}" data-mod="${esc(n.id)}" title="Voir ${esc(n.nom)} sur la carte">${e.etat === 'ok' ? '✓' : e.etat === 'ko' ? '✕' : '◯'} ${esc(n.nom)}</button>`);
+  return `<li><b>${esc(r.titre)}</b>${mods.join('') || '<span class="srcline">aucun composant concerné en ce moment</span>'}</li>`;
+}
+
+function pointHtml(t, p) {
+  const c = p.clair || {}, a = articleOfficiel(t, p.numero), ouvert = ouverts.has(p.cle);
+  const label = t.format === 'lien' ? 'Licence' : t.format === 'rgaa' ? `Thème ${p.numero}` : `Article ${p.numero}`;
+  const corps = p.clair
+    ? `${c.phrase ? `<p class="phrase">${c.phrase.replace(/^<p>|<\/p>$/g, '')}</p>` : ''}<div class="prose">${c.clair || ''}</div>
+       ${c.projet ? `<div class="pour prose"><h4>Pour NutriScope</h4>${c.projet}</div>` : ''}`
+    : `<p class="info">Explication pas encore écrite : elle se rédige dans <code>sources/clair/${esc(t.cle)}/</code>.</p>`;
+  return `<article class="pt" id="pt-${esc(p.cle.replace(':', '-'))}">
+    <div class="pt-tete"><div><div class="pt-num">${esc(t.nom)} · ${esc(label)}${p.passages.length && a ? ` · passages cités : ${esc(p.passages.join(', '))}` : ''}</div><h3>${esc(p.titre)}</h3></div>${p.clair ? statutHtml(p) : ''}</div>
+    ${corps}
+    ${p.cite_par.length ? `<div><h4>Les règles qui en viennent, et où elles en sont</h4><ul class="regles-pt">${p.cite_par.map(regleLigne).join('')}</ul></div>` : ''}
+    <div class="pt-actions">${a ? `<button class="btn-off" data-deplier="${esc(p.cle)}" aria-expanded="${ouvert}">${ouvert ? 'Masquer' : 'Afficher'} le texte officiel</button>
+      <button class="linkbtn" data-officiel="${esc(p.cle)}">Lire dans le texte complet ›</button>` : ''}</div>
+    ${a && ouvert ? `<div><div class="srcline" style="margin-bottom:6px">${esc(t.cite)} · ${esc(label)}${a.titre ? ` · ${esc(a.titre)}` : ''}</div>${officielHtml(t, a, new Set(p.passages))}</div>` : ''}
+  </article>`;
+}
+
+function renderClair(t) {
+  const pr = t.presentation;
+  return `${pr ? `<div class="presentation">${pr.phrase ? `<p class="phrase">${pr.phrase.replace(/^<p>|<\/p>$/g, '')}</p>` : ''}<div class="prose">${pr.clair || ''}</div>
+      ${pr.projet ? `<div class="pour prose"><h4>Pour NutriScope</h4>${pr.projet}</div>` : ''}${statutHtml(pr)}</div>` : ''}
+    ${t.points.length ? `<div><h4 class="pt-num" style="margin:0 0 6px">${t.points.length} points expliqués</h4><div class="sommaire">${t.points.map(p => `<button data-aller="${esc(p.cle)}">${esc(pointLabel(p.cle))} · ${esc(p.titre)}</button>`).join('')}</div></div>` : ''}
+    ${t.points.map(p => pointHtml(t, p)).join('')}`;
+}
+
+function renderOfficiel(t) {
+  if (t.format === 'lien') return `<ul class="liens">${(t.liens || []).map(([titre, url]) => `<li><a href="${esc(url)}" target="_blank" rel="noopener">${esc(titre)}</a></li>`).join('')}</ul>`;
+  const expliques = new Set(t.points.map(p => p.numero));
+  const unite = t.format === 'rgaa' ? 'Thème' : 'Article';
+  return `<label class="recherche">Chercher un ${unite.toLowerCase()} : numéro ou mot du texte<input id="filtre" type="search" value="${esc(filtre)}" placeholder="ex. 9, santé, consentement"></label>
+    <div id="arts">${t.officiel.map(a => `<details class="art" id="off-${esc(t.cle)}-${esc(a.numero)}" data-num="${esc(a.numero)}">
+      <summary><b>${unite} ${esc(a.numero)}</b><span>${esc(a.titre)}</span>${expliques.has(a.numero) ? `<button class="badge-clair" data-point="${esc(t.cle)}:${esc(a.numero)}">expliqué en clair ›</button>` : ''}</summary></details>`).join('')}
+    ${t.annexes.map(x => `<details class="art" data-annexe="${esc(x.numero)}"><summary><b>Annexe ${esc(x.numero)}</b><span>${esc(x.texte.slice(0, 90))}…</span></summary></details>`).join('')}</div>
+    <p class="compte" id="compte"></p>`;
+}
+
+function renderTextes() {
+  const t = TEXTE[texteCle];
+  document.getElementById('onglets').innerHTML = REF.map(x => `<button role="tab" data-texte="${esc(x.cle)}" aria-selected="${x.cle === texteCle}">${esc(x.nom)}</button>`).join('');
+  document.getElementById('t-feuille').innerHTML = `
+    <div class="t-entete"><div><div class="eyebrow">${esc(t.cite)}</div><h2>${esc(t.titre)}</h2></div>
+      <div class="seg" role="group" aria-label="Version du texte">
+        <button data-affichage="clair" aria-pressed="${affichage === 'clair'}">En clair</button>
+        <button data-affichage="officiel" aria-pressed="${affichage === 'officiel'}">Texte officiel</button></div></div>
+    ${sourceHtml(t)}
+    ${affichage === 'clair' ? renderClair(t) : renderOfficiel(t)}`;
+  if (affichage === 'officiel') appliquerFiltre();
+}
+
+// Le contenu d'un article officiel n'est construit qu'à l'ouverture : le RGPD seul en compte 99
+function remplirArticle(det) {
+  if (det.dataset.rempli) return;
+  const t = TEXTE[texteCle];
+  if (det.dataset.annexe) det.insertAdjacentHTML('beforeend', `<div class="officiel"><span>${esc(t.annexes.find(x => x.numero === det.dataset.annexe).texte)}</span></div>`);
+  else {
+    const p = t.points.find(x => x.numero === det.dataset.num);
+    det.insertAdjacentHTML('beforeend', officielHtml(t, articleOfficiel(t, det.dataset.num), new Set(p ? p.passages : [])));
+  }
+  det.dataset.rempli = '1';
+}
+const contenuArticle = a => [a.numero, a.titre, ...a.paragraphes.flatMap(p => [p.texte, ...p.points.map(q => q.texte)])].join(' ').toLowerCase();
+function appliquerFiltre() {
+  const t = TEXTE[texteCle], q = filtre.trim().toLowerCase(), boites = document.querySelectorAll('#arts details.art');
+  let vus = 0;
+  boites.forEach(det => {
+    const a = det.dataset.num ? articleOfficiel(t, det.dataset.num) : null;
+    const texte = a ? contenuArticle(a) : t.annexes.find(x => x.numero === det.dataset.annexe).texte.toLowerCase();
+    const ok = !q || (/^\d+$/.test(q) ? det.dataset.num === q : texte.includes(q));
+    det.hidden = !ok; if (ok) vus++;
+  });
+  const compte = document.getElementById('compte');
+  if (compte) compte.textContent = q ? `${vus} sur ${boites.length}` : '';
+}
+
+function voir(v) {
+  if (v === vue) return;
+  if (v === 'textes') scrollCarte = window.scrollY;
+  vue = v;
+  document.getElementById('vue-carte').hidden = v !== 'carte';
+  document.getElementById('vue-textes').hidden = v !== 'textes';
+  document.getElementById('v-carte').setAttribute('aria-selected', v === 'carte');
+  document.getElementById('v-textes').setAttribute('aria-selected', v === 'textes');
+  if (v === 'textes') { renderTextes(); window.scrollTo(0, 0); }
+  else { render(); window.scrollTo(0, scrollCarte); }
+}
+function surligner(el) {
+  document.querySelectorAll('.vise').forEach(x => x.classList.remove('vise'));
+  el.classList.add('vise');
+  el.scrollIntoView({ block: 'start' });
+}
+// Depuis une carte de la carte de conformité : le point expliqué en clair, dans son onglet
+function ouvrirPoint(cle) {
+  const [t] = cle.split(':');
+  if (!TEXTE[t]) return;
+  texteCle = t; affichage = 'clair'; filtre = '';
+  if (vue !== 'textes') voir('textes'); else renderTextes();
+  const el = document.getElementById('pt-' + cle.replace(':', '-'));
+  if (el) surligner(el);
+}
+// Depuis un point en clair : le même article dans le texte officiel complet, déplié
+function ouvrirOfficiel(cle) {
+  const [t, n] = cle.split(':');
+  texteCle = t; affichage = 'officiel'; filtre = '';
+  if (vue !== 'textes') voir('textes'); else renderTextes();
+  const det = document.getElementById(`off-${t}-${n}`);
+  if (det) { remplirArticle(det); det.open = true; surligner(det); }
+}
+
+function openFiche(id) {
+  const f = D.fiches[id], r = REGLES[f.regle];
+  const item = p => `<li><span class="ptype ${esc(p.type)}">${esc(p.type.toUpperCase())}</span><span><code>${esc(p.chemin || p.ref)}</code>${p.statut ? `<span class="pst ${esc(p.statut)}">${esc(STATUT_PREUVE[p.statut] || p.statut)}</span>` : ''}</span><span class="why">${esc(p.montre)}</span></li>`;
+  const s = f.sections;
+  openDrawer(`${dhead(`Fiche de mesure · ${esc(f.id)} · module ${esc(f.module)}`, esc(f.titre))}
+    <span class="statut ${esc(f.statut)}">${f.statut === 'valide' ? 'Validée' : 'Brouillon, à valider'} · ${esc(f.valide_par)} · ${esc(f.valide_le)}</span>
+    <section><h3>Règle respectée</h3><p><b>${esc(r.titre)}</b> : ${esc(r.question)}</p>${sourcesHtml(r)}</section>
+    ${s.risque ? `<section><h3>Le risque</h3>${s.risque}</section>` : ''}
+    ${s.mesure ? `<section><h3>Ce qu'on a mis en place</h3>${s.mesure}</section>` : ''}
+    <section><h3>Comment on le vérifie</h3><ul class="vlist">${f.verifiees.map(item).join('')}</ul></section>
+    ${s.manque ? `<section class="manque"><h3>Ce qui manque</h3>${s.manque}</section>` : ''}
+    ${s.limites ? `<section><h3>Ce que ça ne couvre pas</h3>${s.limites}</section>` : ''}
+    ${f.liees.length ? `<section><h3>Décisions liées</h3><ul class="vlist">${f.liees.map(item).join('')}</ul></section>` : ''}
+    <p class="srcline">Fiche : ${esc(f.chemin)}</p>`);
+}
+
+// Choisir un composant met à jour la fiche du dessous, sans faire défiler la page : on reste où l'on est
+function select(id) { selected = id; render(); }
+function renderParcoursBar() {
+  const bar = document.getElementById('parcours-bar');
+  if (!PARCOURS.length) { bar.hidden = true; return; }
+  const p = PARCOURS.find(x => x.id === parcoursId);
+  bar.innerHTML = `<strong>Suivre une demande</strong><div class="seg" role="group" aria-label="Parcours de l'utilisateur">
+    <button data-parcours="" aria-pressed="${!p}">Aucune</button>${PARCOURS.map(x => `<button data-parcours="${esc(x.id)}" aria-pressed="${x.id === parcoursId}">${esc(x.titre)}</button>`).join('')}</div>
+    ${p ? `<button class="rejouer" data-rejouer>${joue ? '■ Arrêter' : '▶ Rejouer le trajet'}</button><span class="ex">Exemple : ${esc(p.exemple)} · page « ${esc(p.page)} »</span>` : ''}`;
+}
+function renderEtapes() {
+  const ol = document.getElementById('etapes'), P = etapesActives();
+  ol.hidden = !P;
+  ol.innerHTML = (P || []).map((e, i) => `<li data-etape="${i}" tabindex="0" class="${i === etapeActive ? 'actif' : ''}"><span class="no ${e.donnees}">${i + 1}</span>
+    <span class="qui">${esc(PAR_ID[e.de].nom)} → ${esc(PAR_ID[e.vers].nom)}${e.retour ? '<span class="ret">RETOUR</span>' : ''}</span><span class="quoi">${esc(e.montre)}</span></li>`).join('');
+}
+function renderParcours() { draw(); renderParcoursBar(); renderEtapes(); }
+function arreter() { jeton++; joue = false; }
+function choisirEtape(i) { arreter(); etapeActive = etapeActive === i ? null : i; renderParcours(); }
+
+// Le trajet rejoué : un point suit chaque étape ; sans animation (réglage du système), les étapes s'allument une à une
+const attendre = ms => new Promise(r => setTimeout(r, ms));
+function voyager(chemin, duree, moi) {
+  return new Promise(fin => {
+    const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    c.setAttribute('r', 7); c.setAttribute('class', 'voyageur'); svg.appendChild(c);
+    const L = chemin.getTotalLength(), t0 = performance.now();
+    const pas = t => {
+      const k = Math.min(1, (t - t0) / duree), pt = chemin.getPointAtLength(L * k);
+      c.setAttribute('cx', pt.x); c.setAttribute('cy', pt.y);
+      if (k < 1 && moi === jeton) requestAnimationFrame(pas); else { c.remove(); fin(); }
+    };
+    requestAnimationFrame(pas);
+  });
+}
+async function rejouer() {
+  const moi = ++jeton, P = etapesActives();
+  joue = true;
+  for (let i = 0; i < P.length && moi === jeton; i++) {
+    etapeActive = i; renderParcours();
+    const chemin = svg.querySelector('#p' + i);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) await attendre(1600);
+    else { await voyager(chemin, 1000, moi); await attendre(900); }
+  }
+  if (moi === jeton) { joue = false; renderParcoursBar(); }
+}
+
+function render() { draw(); renderPanel(); renderExpos(); renderParcoursBar(); renderEtapes(); }
+function setMode(m) {
+  mode = m;
+  document.getElementById('m-local').setAttribute('aria-pressed', m === 'local');
+  document.getElementById('m-distant').setAttribute('aria-pressed', m === 'distant');
+  render();
+}
+
+drawer.addEventListener('click', e => {
+  if (e.target.closest('.close')) return closeDrawer();
+  const pt = e.target.closest('[data-point]'); if (pt) { closeDrawer(); ouvrirPoint(pt.dataset.point); }
+});
+scrim.addEventListener('click', closeDrawer);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !drawer.hidden) closeDrawer(); });
+document.getElementById('panel').addEventListener('click', e => {
+  const pt = e.target.closest('[data-point]'); if (pt) return ouvrirPoint(pt.dataset.point);
+  const fi = e.target.closest('[data-fiche]'); if (fi) openFiche(fi.dataset.fiche);
+});
+document.getElementById('v-carte').addEventListener('click', () => voir('carte'));
+document.getElementById('v-textes').addEventListener('click', () => voir('textes'));
+document.getElementById('retour').addEventListener('click', () => voir('carte'));
+document.getElementById('onglets').addEventListener('click', e => {
+  const b = e.target.closest('[data-texte]'); if (!b) return;
+  texteCle = b.dataset.texte; filtre = ''; renderTextes();
+});
+const feuille = document.getElementById('t-feuille');
+feuille.addEventListener('click', e => {
+  const af = e.target.closest('[data-affichage]'); if (af) { affichage = af.dataset.affichage; filtre = ''; return renderTextes(); }
+  const pt = e.target.closest('[data-point]'); if (pt) { e.preventDefault(); return ouvrirPoint(pt.dataset.point); }
+  const al = e.target.closest('[data-aller]'); if (al) return surligner(document.getElementById('pt-' + al.dataset.aller.replace(':', '-')));
+  const dp = e.target.closest('[data-deplier]');
+  if (dp) {
+    const cle = dp.dataset.deplier;
+    ouverts.has(cle) ? ouverts.delete(cle) : ouverts.add(cle);
+    const t = TEXTE[texteCle], el = document.getElementById('pt-' + cle.replace(':', '-'));
+    el.outerHTML = pointHtml(t, t.points.find(p => p.cle === cle));
+    return;
+  }
+  const of = e.target.closest('[data-officiel]'); if (of) return ouvrirOfficiel(of.dataset.officiel);
+  const mod = e.target.closest('[data-mod]'); if (mod) { selected = mod.dataset.mod; voir('carte'); }
+});
+feuille.addEventListener('toggle', e => { if (e.target.matches('details.art') && e.target.open) remplirArticle(e.target); }, true);
+feuille.addEventListener('input', e => { if (e.target.id === 'filtre') { filtre = e.target.value; appliquerFiltre(); } });
+svg.addEventListener('click', e => {
+  const et = e.target.closest('[data-etape]'); if (et) return choisirEtape(+et.dataset.etape);
+  const g = e.target.closest('.node'); if (g) select(g.dataset.id);
+});
+document.getElementById('parcours-bar').addEventListener('click', e => {
+  if (e.target.closest('[data-rejouer]')) { if (joue) { arreter(); renderParcoursBar(); } else rejouer(); return; }
+  const b = e.target.closest('[data-parcours]'); if (!b) return;
+  arreter(); parcoursId = b.dataset.parcours || null; etapeActive = null; renderParcours();
+});
+const etapes = document.getElementById('etapes');
+etapes.addEventListener('click', e => { const li = e.target.closest('[data-etape]'); if (li) choisirEtape(+li.dataset.etape); });
+etapes.addEventListener('keydown', e => { const li = e.target.closest('[data-etape]'); if (li && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); choisirEtape(+li.dataset.etape); } });
+svg.addEventListener('keydown', e => { const g = e.target.closest('.node'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); select(g.dataset.id); } });
+document.getElementById('expos').addEventListener('click', e => { const b = e.target.closest('.expo'); if (b) select(b.dataset.id); });
+document.getElementById('m-local').addEventListener('click', () => setMode('local'));
+document.getElementById('m-distant').addEventListener('click', () => setMode('distant'));
+
+const v = D.verification, verif = document.getElementById('verif');
+if (v) verif.textContent = `preuves vérifiées le ${v.date.slice(0, 16).replace('T', ' à ')} UTC · commit ${v.commit || '?'}${v.branche ? ' · ' + v.branche : ''}`;
+else { verif.textContent = 'preuves jamais vérifiées : lancer python -m dossier.verifier'; verif.classList.add('jamais'); }
+document.getElementById('pied').textContent = `Textes officiels : ${Object.values(D.textes).map(t => `${t.cite} (${t.version}${t.recupere_le ? `, récupéré le ${t.recupere_le}` : ''})`).join(' ; ')}. Les explications « en clair » ne sont pas un avis juridique.`;
+render();
+</script>
+</body>
+</html>

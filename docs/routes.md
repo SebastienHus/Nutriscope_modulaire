@@ -11,6 +11,21 @@ Framework : fastapi · santé : aucune (vivant s'il répond) · erreurs natives 
 | POST | `/api/chat` | `/api/chat/api/chat` |
 | GET | `/api/produits` | `/api/chat/api/produits` |
 
+## dossier
+
+Framework : fastapi · santé : /health · erreurs natives : json
+
+| Méthodes | Chemin dans le module | Adresse via le routeur |
+|---|---|---|
+| GET | `/health` | `/api/dossier/health` |
+| GET | `/carte` | `/api/dossier/carte` |
+| GET | `/conformite` | `/api/dossier/conformite` |
+| GET | `/projet` | `/api/dossier/projet` |
+| GET | `/regles` | `/api/dossier/regles` |
+| GET | `/textes/{texte}/articles/{numero}` | `/api/dossier/textes/{texte}/articles/{numero}` |
+| GET | `/fiches/{identifiant}` | `/api/dossier/fiches/{identifiant}` |
+| GET,POST | `/verification` | `/api/dossier/verification` |
+
 ## labo
 
 Framework : fastapi · santé : /health · erreurs natives : json
