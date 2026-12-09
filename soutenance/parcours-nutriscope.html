@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Parcours NutriScope</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Mise en page : une ligne de projet de neuf étapes en deux rangées, un fil transversal dessous ;
+   chaque étape ouvre une vue détail, toujours surmontée de la frise « où nous en sommes ». */
+:root {
+  --fond: #f4f7f3;
+  --surface: #ffffff;
+  --encre: #15221b;
+  --encre-2: #4a5a51;
+  --trait: #d3dcd5;
+  --accent: #0b6b4f;
+  --fait: #038141;      /* vert du Nutri-Score A */
+  --partiel: #c86a00;   /* orange du Nutri-Score D, assombri pour le texte */
+  --absent: #7f8c85;
+  --ombre: 0 1px 2px rgb(21 34 27 / .06), 0 6px 18px rgb(21 34 27 / .06);
+  --titre: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --texte: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --fond: #0f1512; --surface: #18211c; --encre: #e6eee9; --encre-2: #a2b1a8;
+    --trait: #2b3a32; --accent: #4cc79a; --fait: #52c47e; --partiel: #f2a24a; --absent: #7f8c85;
+    --ombre: 0 1px 2px rgb(0 0 0 / .3), 0 6px 18px rgb(0 0 0 / .25);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --fond: #0f1512; --surface: #18211c; --encre: #e6eee9; --encre-2: #a2b1a8;
+  --trait: #2b3a32; --accent: #4cc79a; --fait: #52c47e; --partiel: #f2a24a; --absent: #7f8c85;
+  --ombre: 0 1px 2px rgb(0 0 0 / .3), 0 6px 18px rgb(0 0 0 / .25);
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--fond); color: var(--encre);
+  font-family: var(--texte); font-size: clamp(15px, 1.05vw, 18px); line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.page { max-width: 1320px; margin: 0 auto; padding-block: 1.5rem 3rem; display: flex; flex-direction: column; gap: 1.5rem; }
+h1, h2, h3 { font-family: var(--titre); text-wrap: balance; margin: 0; line-height: 1.15; }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+.etiquette { font-size: .78em; letter-spacing: .06em; text-transform: uppercase; color: var(--encre-2); font-weight: 600; }
+
+/* En-tête */
+.entete { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; }
+.entete h1 { font-size: clamp(1.7rem, 2.6vw, 2.6rem); font-weight: 700; }
+.entete p { margin: .25rem 0 0; color: var(--encre-2); }
+.legende { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; font-size: .9em; color: var(--encre-2); }
+
+/* Pastilles d'état */
+.statut { display: inline-flex; align-items: center; gap: .4em; font-size: .8em; font-weight: 600; padding: .15em .6em; border-radius: 99px; white-space: nowrap; }
+.statut::before { content: ""; width: .55em; height: .55em; border-radius: 50%; background: currentColor; }
+.statut.fait { color: var(--fait); background: color-mix(in srgb, var(--fait) 13%, transparent); }
+.statut.partiel { color: var(--partiel); background: color-mix(in srgb, var(--partiel) 14%, transparent); }
+.statut.absent { color: var(--absent); background: color-mix(in srgb, var(--absent) 14%, transparent); }
+.tp { font-size: .8em; color: var(--encre-2); }
+
+/* Carte du projet */
+.carte { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3.2rem 1.6rem; padding-block: .5rem; }
+.carte svg.fil { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.fil path { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.fil path.fait { stroke: var(--fait); }
+.fil path.partiel, .fil path.absent { stroke: var(--absent); stroke-dasharray: 2 8; }
+.vignette {
+  position: relative; z-index: 1; text-align: left; font: inherit; color: inherit; cursor: pointer;
+  background: var(--surface); border: 1.5px solid var(--trait); border-radius: 12px; box-shadow: var(--ombre);
+  padding: 1rem 1rem 1.1rem; display: flex; flex-direction: column; gap: .5rem; min-height: 9.5rem;
+  transition: transform .15s ease, border-color .15s ease;
+}
+.vignette:hover { transform: translateY(-3px); border-color: var(--accent); }
+.vignette .num { font-family: var(--titre); font-weight: 700; font-size: 1.9em; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
+.vignette h2 { font-size: 1.12em; font-weight: 700; }
+.vignette .resume { font-size: .88em; color: var(--encre-2); margin: 0; }
+.vignette .bas { margin-top: auto; display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+.vignette.ici { border-color: var(--accent); border-width: 2.5px; }
+.vignette.ici::after {
+  content: "Vous êtes ici"; position: absolute; top: -.8rem; right: .8rem;
+  background: var(--accent); color: var(--surface); font-size: .72em; font-weight: 600; letter-spacing: .04em;
+  padding: .15em .6em; border-radius: 99px;
+}
+.transversal {
+  font: inherit; color: inherit; text-align: left; cursor: pointer; width: 100%;
+  background: var(--surface); border: 1.5px dashed var(--accent); border-radius: 12px;
+  padding: .9rem 1.2rem; display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; align-items: center;
+}
+.transversal h2 { font-size: 1.1em; }
+.transversal p { margin: 0; color: var(--encre-2); font-size: .92em; flex: 1 1 22rem; }
+.transversal.ici { border-style: solid; border-width: 2.5px; }
+
+/* Frise (vue détail) */
+.frise { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--fond); padding-block: .6rem; display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; border-bottom: 1px solid var(--trait); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--fond); }
+.frise .retour { font: inherit; font-size: .9em; cursor: pointer; background: none; border: 1px solid var(--trait); color: var(--encre); border-radius: 8px; padding: .3rem .7rem; }
+.points { display: flex; align-items: center; flex: 1; min-width: 0; overflow-x: auto; padding: .2rem; }
+.point { flex: none; width: 2rem; height: 2rem; border-radius: 50%; border: 2px solid var(--absent); background: var(--surface); color: var(--encre-2); font: 600 .8em var(--texte); cursor: pointer; font-variant-numeric: tabular-nums; }
+.point.fait { border-color: var(--fait); color: var(--fait); }
+.point.partiel { border-color: var(--partiel); color: var(--partiel); }
+.point.courant { background: var(--accent); border-color: var(--accent); color: var(--surface); transform: scale(1.2); }
+.point.c { width: auto; padding: 0 .6rem; border-radius: 99px; border-style: dashed; }
+.trait-frise { flex: 1 0 .8rem; height: 2px; background: var(--trait); }
+.trait-frise.fait { background: var(--fait); }
+.position { font-size: .9em; color: var(--encre-2); white-space: nowrap; }
+
+/* Détail d'une étape */
+.detail { display: flex; flex-direction: column; gap: 1.4rem; }
+.detail .titre { display: flex; flex-direction: column; gap: .5rem; }
+.detail h1 { font-size: clamp(1.8rem, 3vw, 2.8rem); }
+.meta { display: flex; flex-wrap: wrap; gap: .5rem .9rem; align-items: center; color: var(--encre-2); font-size: .95em; }
+.colonnes { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1.5rem; align-items: start; }
+.bloc { background: var(--surface); border: 1px solid var(--trait); border-radius: 12px; padding: 1.1rem 1.3rem; display: flex; flex-direction: column; gap: .7rem; }
+.bloc h3 { font-size: 1.05em; }
+.objectif { font-size: 1.15em; margin: 0; max-width: 60ch; }
+.faits { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: .55rem; }
+.faits li { display: grid; grid-template-columns: 1.1rem 1fr; gap: .5rem; }
+.faits li::before { content: ""; width: .6rem; height: .6rem; margin-top: .5em; border-radius: 50%; background: var(--fait); }
+.faits li.partiel::before { background: var(--partiel); }
+.faits li.absent::before { background: transparent; border: 2px solid var(--absent); }
+.demos { display: flex; flex-direction: column; gap: .6rem; }
+.demo { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; }
+.demo .nom { flex: 1 1 12rem; font-weight: 600; }
+.demo .nom small { display: block; font-weight: 400; color: var(--encre-2); font-family: var(--mono); font-size: .78em; word-break: break-all; }
+.bouton { font: inherit; font-size: .88em; font-weight: 600; cursor: pointer; text-decoration: none; border-radius: 8px; padding: .35rem .75rem; border: 1.5px solid var(--accent); background: var(--accent); color: var(--surface); }
+.bouton.second { background: transparent; color: var(--accent); }
+.bouton[aria-disabled="true"] { opacity: .45; pointer-events: none; }
+.preuves { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: .3rem; }
+.preuves code { font-family: var(--mono); font-size: .85em; }
+.planb { font-size: .92em; color: var(--encre-2); margin: 0; }
+.navbas { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.navbas button { font: inherit; cursor: pointer; background: var(--surface); color: var(--encre); border: 1px solid var(--trait); border-radius: 10px; padding: .6rem 1rem; max-width: 100%; }
+.navbas button:hover { border-color: var(--accent); }
+.diapo { margin: 0; display: flex; flex-direction: column; gap: .5rem; }
+.diapo img { width: 100%; max-height: 72vh; object-fit: contain; border-radius: 10px; border: 1px solid var(--trait); background: var(--surface); }
+.diapo figcaption { color: var(--encre-2); font-size: .9em; }
+
+/* Calque de démo en direct */
+.calque { position: fixed; inset: 0; z-index: 20; background: var(--fond); display: flex; flex-direction: column;
+  padding: calc(env(safe-area-inset-top, 0px) + .5rem) max(16px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + .5rem) max(16px, env(safe-area-inset-left, 0px)); gap: .5rem; }
+.calque .barre { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.calque .barre .adresse { flex: 1 1 16rem; font-family: var(--mono); font-size: .85em; color: var(--encre-2); overflow-wrap: anywhere; }
+.calque iframe, .calque video { flex: 1; width: 100%; border: 1px solid var(--trait); border-radius: 10px; background: #fff; }
+.calque video { background: #000; }
+.calque .aide { margin: 0; font-size: .85em; color: var(--encre-2); }
+
+/* Réglages et pied */
+details.reglages { background: var(--surface); border: 1px solid var(--trait); border-radius: 12px; padding: .8rem 1.1rem; }
+details.reglages summary { cursor: pointer; font-weight: 600; }
+.champs { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: .8rem 1.2rem; margin-top: .9rem; }
+.champs label { display: flex; flex-direction: column; gap: .25rem; font-size: .88em; color: var(--encre-2); }
+.champs input { font: inherit; font-family: var(--mono); font-size: .9em; padding: .4rem .55rem; border-radius: 7px; border: 1px solid var(--trait); background: var(--fond); color: var(--encre); }
+.mode { display: inline-flex; border: 1.5px solid var(--accent); border-radius: 9px; overflow: hidden; }
+.mode button { font: inherit; font-size: .85em; font-weight: 600; padding: .3rem .8rem; cursor: pointer; border: 0; background: transparent; color: var(--accent); }
+.mode button[aria-pressed="true"] { background: var(--accent); color: var(--surface); }
+.touches { color: var(--encre-2); font-size: .85em; }
+kbd { font-family: var(--mono); font-size: .9em; border: 1px solid var(--trait); border-bottom-width: 2px; border-radius: 4px; padding: 0 .3em; background: var(--surface); }
+.credit { color: var(--encre-2); font-size: .82em; }
+
+@media (max-width: 1100px) { .carte { grid-template-columns: repeat(2, minmax(0, 1fr)); } .colonnes { grid-template-columns: 1fr; } }
+@media (max-width: 620px) { .carte { grid-template-columns: 1fr; gap: 1.8rem; } .vignette { min-height: 0; } }
+@media (prefers-reduced-motion: reduce) { .vignette { transition: none; } .vignette:hover { transform: none; } }
+</style>
+
+<div class="page" id="racine"></div>
+
+<script>
+/* ==========================================================================
+   LE CONTENU : tout ce qui s'affiche vient d'ici. Corrige librement.
+   etat : "fait" | "partiel" | "absent" (non implémenté) : pour une étape ou une ligne de « faits »
+   demos : cible "app" (Streamlit) ou "api" (routeur) + chemin ; l'adresse de base se règle
+           en bas de page (local ou en ligne).
+   capture : vidéo du plan C, chemin relatif à ce fichier (ex. captures/etape-5.mp4).
+   diapos : images exportées du PowerPoint (Fichier > Exporter > PNG), ex. ["diapos/Diapositive3.PNG"] ;
+            elles s'affichent après le résumé de l'étape, dans le même enchaînement au clavier.
+   ========================================================================== */
+const ETAPES = [
+  {
+    id: "1", titre: "Recueil du besoin et cadrage", resume: "Pour qui, pour quoi, combien.",
+    tp: "TP 5 à 8", dates: "07/09 → 17/09", etat: "fait", porteur: "Équipe",
+    objectif: "Savoir pour qui on construit NutriScope, ce qu'il doit rapporter et dans quel ordre le construire.",
+    faits: [
+      "Carte des parties prenantes et trois personas, confrontés à un entretien avec la direction",
+      "Benchmark (Yuka, Open Food Facts, myLabel, ScanUp) et proposition de valeur en une phrase",
+      "KPI produit, coûts sur 12 mois, ROI en trois scénarios, plan d'adoption",
+      "Note de cadrage, backlog priorisé MoSCoW, planning",
+    ],
+    demos: [],
+    preuves: ["Note de cadrage et backlog (dépôt d'équipe, docs/cadrage/)", "Tableur kpi_roi.xlsx et plan d'adoption"],
+    planb: "Rien à lancer : cette étape se montre avec les documents.",
+    capture: null, diapos: [],
+  },
+  {
+    id: "2", titre: "Données et outillage", resume: "Open Food Facts en main, périmètre décidé.",
+    tp: "TP 1 à 3", dates: "29/07 → 27/08", etat: "fait", porteur: "Équipe",
+    objectif: "Prendre en main l'export Open Food Facts, décider sur quels produits porte NutriScope et organiser le dépôt.",
+    faits: [
+      "Export de plusieurs gigaoctets filtré à la source (produits vendus en France, colonnes utiles)",
+      "Profiling : doublons de codes-barres, valeurs impossibles, taux de manquants",
+      "Périmètre écrit : rayons retenus, colonnes gardées, seuil de complétude, ce qu'on écarte",
+      "Dépôt Git d'équipe : branches, conventions, pull requests relues",
+    ],
+    demos: [],
+    preuves: ["docs/perimetre.md et notebook de profiling (dépôt d'équipe)", "Licences : ODbL pour la base, CC-BY-SA pour les images"],
+    planb: "Rien à lancer : montrer le notebook ou une diapo.",
+    capture: null, diapos: [],
+  },
+  {
+    id: "3", titre: "Socle de données", resume: "Base, nettoyage et pipeline rejouables.",
+    tp: "TP 4, 9, 12, 13", dates: "01/09 → 14/10", etat: "fait", porteur: "Équipe",
+    objectif: "Une seule commande, du CSV brut aux données prêtes pour l'application et pour le ML.",
+    faits: [
+      "Base PostgreSQL modélisée (produits, marques, catégories, nutriments), rechargeable en une commande",
+      "Nettoyage en fonctions pures testées, rapport avant/après",
+      "Parquet et DuckDB pour l'analyse, benchmark chiffré face au CSV et à la base",
+      "Pipeline python -m nutriscope.pipeline, jeux d'entraînement et de test figés",
+      { t: "Ma version : la base du catalogue recréée de zéro dans un conteneur Docker", etat: "fait" },
+    ],
+    demos: [{ nom: "Liste des produits servie par l'API", cible: "api", chemin: "/api/produits/api/v1/products" }],
+    preuves: ["Module donnees : src/back/donnees/", "compose.yml (service db)"],
+    planb: "Si la base ne répond pas : montrer le pipeline dans le code et le rapport de nettoyage.",
+    capture: "captures/etape-3.mp4", diapos: [],
+  },
+  {
+    id: "4", titre: "Analyse et datastorytelling", resume: "Le marché alimentaire raconté en graphiques.",
+    tp: "TP 10, 11", dates: "30/09 → 07/10", etat: "fait", porteur: "Équipe",
+    objectif: "Raconter l'état du marché alimentaire à quelqu'un qui ne lit pas de code.",
+    faits: [
+      "Analyse exploratoire de référence : nutriments par rayon, complétude, liens avec le Nutri-Score",
+      "Valeurs extrêmes triées : vraies (boissons énergisantes) ou erreurs de saisie",
+      "Mini-deck « État du marché » de 8 diapos, un message par graphique",
+      { t: "Ma version : le Labo, les notebooks rendus lisibles dans l'application", etat: "fait" },
+    ],
+    demos: [{ nom: "Le Labo dans l'application", cible: "app", chemin: "/" , note: "menu de gauche, pages Labo" }],
+    preuves: ["Module analyse : src/back/analyse/", "Module labo : src/back/labo/"],
+    planb: "Montrer les figures exportées des notebooks.",
+    capture: "captures/etape-4.mp4", diapos: [],
+  },
+  {
+    id: "5", titre: "Modèles prédictifs", resume: "Nutri-Score, substitution, images.",
+    tp: "TP 14 à 17", dates: "20/10 → 04/11", etat: "fait", porteur: "Équipe",
+    objectif: "Prédire le Nutri-Score, proposer un produit comparable mieux noté et reconnaître un rayon sur photo.",
+    faits: [
+      "Nutri-Score A → E : baselines, régression logistique, random forest, gradient boosting",
+      "Validation croisée 5 plis, F1 macro, choix du modèle tracé dans une ADR avec ses limites",
+      "Segmentation K-Means et moteur de substitution, vérifié à la main sur 20 produits",
+      "Classifieur d'images Keras : CNN de zéro, puis transfer learning",
+    ],
+    demos: [
+      { nom: "Fiche produit : score et alternatives", cible: "app", chemin: "/produit" },
+      { nom: "Routes score et substituts (Swagger)", cible: "api", chemin: "/docs" },
+    ],
+    preuves: ["Modules score, substitution, image : src/back/"],
+    planb: "Montrer la matrice de confusion et le tableau comparatif des modèles.",
+    capture: "captures/etape-5.mp4", diapos: [],
+  },
+  {
+    id: "6", titre: "Assistant IA", resume: "Un assistant qui cite ses sources.",
+    tp: "TP 18 à 22", dates: "09/11 → 30/11", etat: "fait", porteur: "Équipe + personnel",
+    objectif: "Un assistant qui répond sur les produits en s'appuyant sur le catalogue et des sources publiques, et qui sait refuser.",
+    faits: [
+      "Cadrage : ce qu'il fait, ce qu'il refuse (conseil médical, hors alimentation)",
+      "RAG : fiches produits et corpus nutrition indexés dans Chroma, réponses sourcées",
+      "Évaluation sur 30 questions de référence (hit rate, MRR), deux itérations mesurées",
+      "Garde-fous et tests adverses, prompt système figé",
+      { t: "Ma version : mon assistant, mon RAG et le scanner d'étiquettes par modèle de vision", etat: "fait" },
+    ],
+    demos: [
+      { nom: "Conversation avec l'assistant", cible: "app", chemin: "/" },
+      { nom: "Lire une étiquette", cible: "app", chemin: "/scanner" },
+    ],
+    preuves: ["Modules chat, rag, scanner : src/back/"],
+    planb: "L'assistant a besoin du réseau pour le modèle de langage : prévoir la capture.",
+    capture: "captures/etape-6.mp4", diapos: [],
+  },
+  {
+    id: "7", titre: "Architecture modulaire et API", resume: "Un routeur, un dossier par module.",
+    tp: "TP 23 + refonte", dates: "02/12 → 07/12", etat: "fait", porteur: "Personnel",
+    objectif: "Exposer chaque brique derrière un seul point d'entrée, testé, où une panne reste locale.",
+    faits: [
+      "Un dossier par module, décrit par son module.toml (origine, type, TP)",
+      "Routeur maison devant : seul point d'entrée du front",
+      "Un module en panne répond 503 avec la raison, les autres continuent de servir",
+      "FastAPI, schémas Pydantic, doc Swagger, 550 tests pytest",
+    ],
+    demos: [
+      { nom: "Documentation de l'API (Swagger)", cible: "api", chemin: "/docs" },
+      { nom: "Santé des modules", cible: "api", chemin: "/api/health" },
+    ],
+    preuves: ["docs/REFLEXION_ARCHITECTURE_NUTRISCOPE.md", "docs/modules.md et docs/routes.md", "poc/routeur_maison/"],
+    planb: "Montrer docs/modules.md et la preuve de concept du routeur.",
+    capture: "captures/etape-7.mp4", diapos: [],
+  },
+  {
+    id: "8", titre: "Application de démonstration", resume: "Le parcours utilisateur de bout en bout.",
+    tp: "TP 24", dates: "09/12", etat: "partiel", porteur: "Personnel",
+    objectif: "Ce que verront le jury et les utilisateurs : une application qui ne parle qu'à l'API.",
+    faits: [
+      "Front Streamlit branché sur le routeur seul, aucun accès direct à la base ni aux modèles",
+      "Parcours : chercher un produit, voir son score expliqué, ses alternatives, discuter avec l'assistant",
+      "Écrans par état de module : prêt, partiel, à venir",
+      { t: "Guide d'utilisation d'une page", etat: "absent" },
+    ],
+    demos: [
+      { nom: "Accueil de l'application", cible: "app", chemin: "/" },
+      { nom: "Chercher un produit", cible: "app", chemin: "/produit" },
+    ],
+    preuves: ["src/front/", "docs/contrat-front.md"],
+    planb: "Basculer sur la version en ligne, sinon la capture du parcours.",
+    capture: "captures/etape-8.mp4", diapos: [],
+  },
+  {
+    id: "9", titre: "Mise en production", resume: "Docker, CI/CD, en ligne, supervisé.",
+    tp: "TP 25 à 29", dates: "15/12 → 05/01", etat: "partiel", porteur: "Personnel",
+    objectif: "NutriScope tourne sur n'importe quelle machine, se déploie sans geste manuel et dit quand il va mal.",
+    faits: [
+      { t: "Base du catalogue en conteneur, mot de passe en secret Docker", etat: "fait" },
+      { t: "Images de l'API et de l'application, compose complet", etat: "absent" },
+      { t: "CI : ruff et tests à chaque push, images taguées", etat: "absent" },
+      { t: "Mise en ligne en HTTPS, URL fixe notée dans le README", etat: "absent" },
+      { t: "Supervision : /health, /ready, journaux, tableau de bord", etat: "partiel" },
+    ],
+    demos: [{ nom: "État de préparation des modules", cible: "api", chemin: "/ready" }],
+    preuves: ["compose.yml"],
+    planb: "Montrer le compose et le pipeline de CI dans le dépôt.",
+    capture: null, diapos: [],
+  },
+  {
+    id: "c", transversal: true, titre: "Conformité", resume: "RGPD, AI Act, accessibilité, licences : livrés en même temps que le reste, pas après.",
+    tp: "Fil transversal", dates: "tout au long du projet", etat: "partiel", porteur: "Personnel",
+    objectif: "Prouver, texte officiel à l'appui, que chaque composant respecte les règles qui le concernent.",
+    faits: [
+      { t: "Textes officiels du RGPD et de l'AI Act découpés par passage", etat: "fait" },
+      { t: "Carte de conformité : règles par composant, fiches de mesure, preuves vérifiées", etat: "fait" },
+      { t: "Page Conformité dans l'application", etat: "fait" },
+      { t: "Crédits Open Food Facts (ODbL, CC-BY-SA) dans chaque livrable", etat: "fait" },
+      { t: "Analyse de biais et accessibilité RGAA", etat: "absent" },
+    ],
+    demos: [
+      { nom: "Page Conformité", cible: "app", chemin: "/conformite" },
+      { nom: "Carte de conformité (API)", cible: "api", chemin: "/api/dossier/carte" },
+    ],
+    preuves: ["Module dossier : src/back/dossier/"],
+    planb: "La carte de conformité se lit aussi dans les fichiers du module.",
+    capture: "captures/conformite.mp4", diapos: [],
+  },
+];
+
+const LIBELLE_ETAT = { fait: "Fait", partiel: "Partiel", absent: "Non implémenté" };
+const DEFAUT = {
+  mode: "local",
+  appLocal: "http://localhost:8501", apiLocal: "http://127.0.0.1:8100",
+  appEnLigne: "", apiEnLigne: "",
+};
+
+/* ---------- réglages (gardés dans ce navigateur seulement) ---------- */
+let reglages = { ...DEFAUT };
+try { Object.assign(reglages, JSON.parse(localStorage.getItem("parcours-reglages") || "{}")); } catch (e) {}
+function sauver() { try { localStorage.setItem("parcours-reglages", JSON.stringify(reglages)); } catch (e) {} }
+function base(cible) {
+  const cle = cible + (reglages.mode === "local" ? "Local" : "EnLigne");
+  return (reglages[cle] || "").replace(/\/+$/, "");
+}
+
+/* ---------- enchaînement : carte, puis chaque étape (résumé puis ses diapos) ---------- */
+const ORDRE = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "c"];
+const parId = Object.fromEntries(ETAPES.map(e => [e.id, e]));
+const SEQUENCE = [{ vue: "carte" }];
+ORDRE.forEach(id => {
+  SEQUENCE.push({ vue: "etape", id, diapo: -1 });
+  parId[id].diapos.forEach((_, j) => SEQUENCE.push({ vue: "etape", id, diapo: j }));
+});
+let dernierPresente = null;
+
+function lireAdresse() {
+  const h = location.hash.replace(/^#/, "");
+  const q = new URLSearchParams(location.search).get("etape");
+  const brut = h || (q ? "etape-" + q : "");
+  const m = brut.match(/^etape-([0-9]+|c)(?:\/(\d+))?$/) || (brut === "conformite" ? [0, "c"] : null);
+  if (m && parId[m[1]]) {
+    const n = m[2] ? Math.min(+m[2], parId[m[1]].diapos.length) : 0;
+    return { vue: "etape", id: m[1], diapo: n - 1 };
+  }
+  return { vue: "carte" };
+}
+function adresseDe(p) {
+  if (p.vue === "carte") return "#carte";
+  return "#etape-" + p.id + (p.diapo >= 0 ? "/" + (p.diapo + 1) : "");
+}
+function aller(p) { location.hash = adresseDe(p); }
+function indexCourant() {
+  const p = lireAdresse();
+  return SEQUENCE.findIndex(s => s.vue === p.vue && s.id === p.id && (s.diapo ?? -1) === (p.diapo ?? -1));
+}
+
+/* ---------- utilitaires ---------- */
+const echap = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const pastille = etat => `<span class="statut ${etat}">${LIBELLE_ETAT[etat]}</span>`;
+const numero = e => e.transversal ? "" : e.id.padStart(2, "0");
+const rang = id => ORDRE.filter(i => i !== "c").indexOf(id) + 1;
+
+/* ---------- vue carte ---------- */
+function vueCarte() {
+  const lineaires = ETAPES.filter(e => !e.transversal);
+  const c = parId.c;
+  return `
+  <header class="entete">
+    <div>
+      <span class="etiquette">Soutenance · Développeur en IA</span>
+      <h1>Le parcours NutriScope</h1>
+      <p>Du recueil du besoin à la mise en production, dans l'ordre logique du projet.</p>
+    </div>
+    <div class="legende">${pastille("fait")}${pastille("partiel")}${pastille("absent")}</div>
+  </header>
+  <section class="carte" id="carte" aria-label="Étapes du projet">
+    <svg class="fil" id="fil" aria-hidden="true"></svg>
+    ${lineaires.map(e => `
+      <button class="vignette${dernierPresente === e.id ? " ici" : ""}" data-id="${e.id}" type="button">
+        <span class="num">${numero(e)}</span>
+        <h2>${echap(e.titre)}</h2>
+        <p class="resume">${echap(e.resume)}</p>
+        <span class="bas">${pastille(e.etat)}<span class="tp">${echap(e.tp)}</span></span>
+      </button>`).join("")}
+  </section>
+  <button class="transversal${dernierPresente === "c" ? " ici" : ""}" data-id="c" type="button">
+    <span class="etiquette">Fil transversal</span>
+    <h2>${echap(c.titre)}</h2>
+    <p>${echap(c.resume)}</p>
+    ${pastille(c.etat)}
+  </button>
+  ${reglagesHTML()}`;
+}
+
+function tracerFil() {
+  const svg = document.getElementById("fil");
+  const carte = document.getElementById("carte");
+  if (!svg || !carte) return;
+  const rc = carte.getBoundingClientRect();
+  const cartes = [...carte.querySelectorAll(".vignette")].map(v => {
+    const r = v.getBoundingClientRect();
+    return { id: v.dataset.id, x: r.left - rc.left + r.width / 2, y: r.top - rc.top + r.height / 2, haut: r.top - rc.top, bas: r.bottom - rc.top };
+  });
+  let html = "";
+  for (let i = 1; i < cartes.length; i++) {
+    const a = cartes[i - 1], b = cartes[i];
+    let d;
+    if (Math.abs(a.y - b.y) < 8) d = `M${a.x},${a.y} H${b.x}`;
+    else { const mi = (a.bas + b.haut) / 2; d = `M${a.x},${a.y} V${mi} H${b.x} V${b.y}`; }
+    html += `<path class="${parId[b.id].etat}" d="${d}"/>`;
+  }
+  svg.setAttribute("viewBox", `0 0 ${rc.width} ${rc.height}`);
+  svg.innerHTML = html;
+}
+
+/* ---------- vue étape ---------- */
+function frise(courant) {
+  return ORDRE.map((id, i) => {
+    const e = parId[id];
+    const trait = i ? `<span class="trait-frise ${e.etat === "fait" ? "fait" : ""}"></span>` : "";
+    const lib = e.transversal ? "Conformité" : e.id;
+    return `${trait}<button class="point ${e.etat}${e.transversal ? " c" : ""}${id === courant ? " courant" : ""}" data-id="${id}" type="button"
+      title="${echap(e.titre)}" aria-label="${echap(e.titre)}"${id === courant ? ' aria-current="step"' : ""}>${lib}</button>`;
+  }).join("");
+}
+
+function ligneFait(f) {
+  const o = typeof f === "string" ? { t: f, etat: "fait" } : f;
+  const suffixe = o.etat === "fait" ? "" : ` <span class="statut ${o.etat}">${LIBELLE_ETAT[o.etat]}</span>`;
+  return `<li class="${o.etat}"><span>${echap(o.t)}${suffixe}</span></li>`;
+}
+
+function demoHTML(d, i) {
+  const b = base(d.cible);
+  const url = b ? b + d.chemin : "";
+  const inactif = url ? "" : ' aria-disabled="true" tabindex="-1"';
+  const aff = url || (reglages.mode === "local" ? "adresse locale à régler" : "adresse en ligne à renseigner (TP 27)");
+  return `<div class="demo">
+    <span class="nom">${echap(d.nom)}${d.note ? ` <span class="etiquette">${echap(d.note)}</span>` : ""}<small>${echap(aff)}</small></span>
+    <button class="bouton" type="button" data-ici="${i}"${inactif}>Ouvrir ici</button>
+    <a class="bouton second" href="${echap(url || "#")}" target="_blank" rel="noopener"${inactif}>Nouvel onglet</a>
+  </div>`;
+}
+
+function vueEtape(p) {
+  const e = parId[p.id];
+  const pos = e.transversal ? "Fil transversal" : `Étape ${rang(e.id)} sur ${ORDRE.length - 1}`;
+  const i = indexCourant();
+  const prec = SEQUENCE[i - 1], suiv = SEQUENCE[i + 1];
+  const nomPos = s => !s ? "" : s.vue === "carte" ? "La carte" : parId[s.id].titre + (s.diapo >= 0 ? ` · diapo ${s.diapo + 1}` : "");
+
+  const entete = `
+  <nav class="frise" aria-label="Où nous en sommes">
+    <button class="retour" type="button" data-carte>← Carte</button>
+    <div class="points">${frise(e.id)}</div>
+    <span class="position">${pos}</span>
+  </nav>`;
+
+  const titre = `
+  <div class="titre">
+    <span class="etiquette">${pos}${e.porteur ? " · " + echap(e.porteur) : ""}</span>
+    <h1>${echap(e.titre)}</h1>
+    <div class="meta">${pastille(e.etat)}<span>${echap(e.tp)}</span><span>${echap(e.dates)}</span></div>
+  </div>`;
+
+  let corps;
+  if (p.diapo >= 0) {
+    const src = e.diapos[p.diapo];
+    corps = `<figure class="diapo"><img src="${echap(src)}" alt="Diapo ${p.diapo + 1} de l'étape ${echap(e.titre)}">
+      <figcaption>Diapo ${p.diapo + 1} sur ${e.diapos.length} · ${echap(src)}</figcaption></figure>`;
+  } else {
+    const demos = e.demos.length ? `<div class="demos">${e.demos.map(demoHTML).join("")}</div>`
+      : `<p class="planb">Pas de démonstration en direct pour cette étape.</p>`;
+    const capture = e.capture ? `<button class="bouton second" type="button" data-capture>Voir la capture vidéo</button>` : "";
+    corps = `
+    <div class="colonnes">
+      <div class="bloc">
+        <p class="objectif">${echap(e.objectif)}</p>
+        <h3>Ce qui est livré, et ce qui manque</h3>
+        <ul class="faits">${e.faits.map(ligneFait).join("")}</ul>
+      </div>
+      <div class="bloc">
+        <h3>À montrer en direct</h3>
+        ${demos}
+        ${e.planb || capture ? `<h3>Si la démo ne répond pas</h3>${e.planb ? `<p class="planb">${echap(e.planb)}</p>` : ""}${capture ? `<div>${capture}</div>` : ""}` : ""}
+        <h3>Preuves dans le dépôt</h3>
+        <ul class="preuves">${e.preuves.map(x => `<li>${echap(x).replace(/((?:src|docs|poc|soutenance)\/[^\s,]*|compose\.yml)/g, "<code>$1</code>")}</li>`).join("")}</ul>
+      </div>
+    </div>`;
+  }
+
+  const nav = `
+  <div class="navbas">
+    <button type="button" data-pas="-1"${prec ? "" : " disabled"}>← ${echap(nomPos(prec))}</button>
+    ${suiv ? `<button type="button" data-pas="1">${echap(nomPos(suiv))} →</button>` : ""}
+  </div>`;
+
+  return `${entete}<article class="detail">${titre}${corps}${nav}</article>${reglagesHTML()}`;
+}
+
+/* ---------- réglages de démo ---------- */
+function reglagesHTML() {
+  const champ = (cle, lib, ph) => `<label for="r-${cle}">${lib}<input id="r-${cle}" data-cle="${cle}" value="${echap(reglages[cle])}" placeholder="${ph}" spellcheck="false"></label>`;
+  return `
+  <details class="reglages" id="reglages-bloc">
+    <summary>Réglages de démo · source : ${reglages.mode === "local" ? "cette machine" : "version en ligne"}</summary>
+    <div class="champs">
+      <div><span class="etiquette">Source des démos</span><br>
+        <span class="mode" role="group" aria-label="Source des démos">
+          <button type="button" data-mode="local" aria-pressed="${reglages.mode === "local"}">Cette machine</button>
+          <button type="button" data-mode="enligne" aria-pressed="${reglages.mode === "enligne"}">En ligne</button>
+        </span>
+      </div>
+      ${champ("appLocal", "Application, sur cette machine", DEFAUT.appLocal)}
+      ${champ("apiLocal", "Routeur (API), sur cette machine", DEFAUT.apiLocal)}
+      ${champ("appEnLigne", "Application, en ligne", "https://…")}
+      ${champ("apiEnLigne", "Routeur (API), en ligne", "https://…")}
+    </div>
+    <p class="touches">Clavier ou télécommande : <kbd>→</kbd> <kbd>Page suiv.</kbd> étape suivante · <kbd>←</kbd> <kbd>Page préc.</kbd> précédente ·
+      <kbd>1</kbd>…<kbd>9</kbd> pour une étape, <kbd>C</kbd> conformité · <kbd>Échap</kbd> carte ou fermer la démo.
+      Lien direct depuis le PowerPoint : <code>…/parcours-nutriscope.html#etape-5</code> ou <code>?etape=5</code>.</p>
+  </details>
+  <p class="credit">Données : Open Food Facts (ODbL pour la base, CC-BY-SA pour les images).</p>`;
+}
+
+/* ---------- calque : démo dans la page, ou capture vidéo ---------- */
+function ouvrirCalque(type, src, titre) {
+  fermerCalque();
+  const c = document.createElement("div");
+  c.className = "calque"; c.id = "calque"; c.setAttribute("role", "dialog"); c.setAttribute("aria-label", titre);
+  const media = type === "video"
+    ? `<video src="${echap(src)}" controls autoplay></video>`
+    : `<iframe src="${echap(src)}" title="${echap(titre)}"></iframe>`;
+  c.innerHTML = `
+    <div class="barre">
+      <strong>${echap(titre)}</strong>
+      <span class="adresse">${echap(src)}</span>
+      ${type === "video" ? "" : `<a class="bouton second" href="${echap(src)}" target="_blank" rel="noopener">Nouvel onglet</a>`}
+      <button class="bouton" type="button" data-fermer>Revenir à l'étape (Échap)</button>
+    </div>
+    ${media}
+    <p class="aide">${type === "video"
+      ? "Plan C : enregistrement du parcours, à déposer dans le dossier captures à côté de ce fichier."
+      : "Page blanche ? Le service n'est pas lancé, ou ce navigateur bloque l'intégration : passer par « Nouvel onglet »."}</p>`;
+  document.body.appendChild(c);
+  if (type === "video") c.querySelector("video").addEventListener("error", () => {
+    c.querySelector(".aide").textContent = `Capture introuvable : ${src}. Enregistre-la avant le jour J et dépose-la à cet endroit.`;
+  });
+  c.querySelector("[data-fermer]").focus();
+}
+function fermerCalque() { const c = document.getElementById("calque"); if (c) { c.remove(); return true; } return false; }
+
+/* ---------- rendu et événements ---------- */
+const racine = document.getElementById("racine");
+function rendre() {
+  fermerCalque();
+  const ouvert = document.getElementById("reglages-bloc")?.open;
+  const p = lireAdresse();
+  if (p.vue === "etape") dernierPresente = p.id;
+  racine.innerHTML = p.vue === "carte" ? vueCarte() : vueEtape(p);
+  if (ouvert) document.getElementById("reglages-bloc").open = true;
+  if (p.vue === "carte") requestAnimationFrame(tracerFil); else window.scrollTo(0, 0);
+}
+
+racine.addEventListener("click", ev => {
+  const t = ev.target.closest("button, a");
+  if (!t) return;
+  if (t.dataset.id) return aller({ vue: "etape", id: t.dataset.id, diapo: -1 });
+  if ("carte" in t.dataset) return aller({ vue: "carte" });
+  if (t.dataset.pas) { const s = SEQUENCE[indexCourant() + +t.dataset.pas]; if (s) aller(s); return; }
+  if (t.dataset.mode) { reglages.mode = t.dataset.mode; sauver(); return rendre(); }
+  const p = lireAdresse(), e = p.vue === "etape" ? parId[p.id] : null;
+  if (e && t.dataset.ici !== undefined) {
+    const d = e.demos[+t.dataset.ici];
+    const b = base(d.cible);
+    if (b) ouvrirCalque("page", b + d.chemin, d.nom);
+    return;
+  }
+  if (e && "capture" in t.dataset) return ouvrirCalque("video", e.capture, "Capture : " + e.titre);
+});
+racine.addEventListener("change", ev => {
+  const cle = ev.target.dataset?.cle;
+  if (cle) { reglages[cle] = ev.target.value.trim(); sauver(); rendre(); }
+});
+document.addEventListener("click", ev => { if (ev.target.closest("[data-fermer]")) fermerCalque(); });
+
+document.addEventListener("keydown", ev => {
+  if (ev.target.matches("input, textarea") || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  const k = ev.key;
+  if (k === "Escape") { if (!fermerCalque()) aller({ vue: "carte" }); return; }
+  if (document.getElementById("calque")) return;
+  const i = indexCourant();
+  if (["ArrowRight", "PageDown", " "].includes(k)) { ev.preventDefault(); const s = SEQUENCE[Math.min(i + 1, SEQUENCE.length - 1)]; aller(s); }
+  else if (["ArrowLeft", "PageUp"].includes(k)) { ev.preventDefault(); aller(SEQUENCE[Math.max(i - 1, 0)]); }
+  else if (/^[1-9]$/.test(k)) aller({ vue: "etape", id: k, diapo: -1 });
+  else if (k.toLowerCase() === "c") aller({ vue: "etape", id: "c", diapo: -1 });
+  else if (k === "Home") aller({ vue: "carte" });
+});
+
+window.addEventListener("hashchange", rendre);
+window.addEventListener("resize", () => requestAnimationFrame(tracerFil));
+document.fonts?.ready.then(() => requestAnimationFrame(tracerFil));
+rendre();
+</script>
