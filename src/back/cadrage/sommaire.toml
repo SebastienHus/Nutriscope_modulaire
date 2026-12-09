@@ -1,0 +1,179 @@
+# Le sommaire du cadrage : l'ordre du menu dans le front, et le lien compétence → preuve.
+# Les compétences sont celles du bloc 1 (BC01) du référentiel RNCP 38603.
+# `origine` : collectif (version finale de l'équipe) ou perso (brouillon de Sébastien récupéré dans l'historique git,
+# voir PROVENANCE.md).
+
+[[section]]
+id = "vue"
+titre = "Vue d'ensemble"
+icone = "🧭"
+tp = [8]
+resume = "La note de cadrage : la pièce maîtresse du jalon J2, à lire en premier."
+  [[section.document]]
+  id = "note"
+  fichier = "note_cadrage.md"
+  titre = "Note de cadrage"
+  origine = "collectif"
+
+[[section]]
+id = "besoins"
+titre = "Besoins"
+icone = "👥"
+competence = "C1.1"
+tp = [5]
+resume = "Pour qui on construit NutriScope et qui décide quoi : parties prenantes, personas, entretien."
+  [[section.document]]
+  id = "personas"
+  fichier = "besoins/parties_prenantes_personas.md"
+  titre = "Parties prenantes et personas"
+  origine = "collectif"
+  [[section.document]]
+  id = "trame"
+  fichier = "besoins/entretien/trame.txt"
+  titre = "Trame d'entretien (10 questions)"
+  origine = "perso"
+  [[section.document]]
+  id = "entretien"
+  fichier = "besoins/entretien/compte_rendu.md"
+  titre = "Compte-rendu d'entretien avec la direction"
+  origine = "collectif"
+
+[[section]]
+id = "marche"
+titre = "Marché et concurrence"
+icone = "🏪"
+competence = "C2.1"
+tp = [6]
+resume = "Situer NutriScope sur son marché : benchmark, SWOT, proposition de valeur, taille du marché."
+  [[section.document]]
+  id = "benchmark"
+  fichier = "marche/benchmark.md"
+  titre = "Benchmark, SWOT et proposition de valeur"
+  origine = "collectif"
+  [[section.document]]
+  id = "strategie"
+  fichier = "marche/synthese_strategique.md"
+  titre = "Synthèse stratégique et financière"
+  origine = "collectif"
+  [[section.document]]
+  id = "recherche"
+  fichier = "marche/recherche.txt"
+  titre = "Notes de recherche du benchmark"
+  origine = "perso"
+
+[[section]]
+id = "specification"
+titre = "Spécification"
+icone = "📐"
+competence = "C3.1"
+tp = [2, 8]
+resume = "Ce que fait l'application : périmètre, processus actuel et cible (BPMN), cahier des charges, backlog."
+  [[section.document]]
+  id = "perimetre"
+  fichier = "specification/perimetre.md"
+  titre = "Périmètre"
+  origine = "collectif"
+  [[section.document]]
+  id = "processus"
+  fichier = "specification/processus.md"
+  titre = "Processus métier : parcours actuel et parcours cible"
+  origine = "collectif"
+  [[section.document]]
+  id = "parcours"
+  fichier = "specification/parcours_brouillons.md"
+  titre = "Premiers schémas du parcours"
+  origine = "perso"
+  [[section.document]]
+  id = "cahier"
+  fichier = "specification/cahier_des_charges.md"
+  titre = "Cahier des charges"
+  origine = "perso"
+  [[section.document]]
+  id = "backlog"
+  fichier = "specification/backlog.md"
+  titre = "Backlog produit (user stories, MoSCoW)"
+  origine = "perso"
+
+[[section]]
+id = "pilotage"
+titre = "Pilotage"
+icone = "📊"
+tp = [7, 8]
+resume = "KPI, coûts et ROI, risques, adoption, planning et rituels d'équipe."
+  [[section.document]]
+  id = "kpi"
+  fichier = "pilotage/kpi_roi.md"
+  titre = "KPI, coûts et ROI"
+  origine = "collectif"
+  [[section.document]]
+  id = "hypotheses"
+  fichier = "pilotage/hypotheses_kpi_roi.md"
+  titre = "Note d'hypothèses KPI / ROI"
+  origine = "collectif"
+  [[section.document]]
+  id = "risques"
+  fichier = "pilotage/risques.md"
+  titre = "Risques et mitigation"
+  origine = "collectif"
+  [[section.document]]
+  id = "faisabilites"
+  fichier = "pilotage/faisabilites.md"
+  titre = "Faisabilités"
+  origine = "collectif"
+  [[section.document]]
+  id = "adoption"
+  fichier = "pilotage/plan_adoption.md"
+  titre = "Plan d'adoption"
+  origine = "collectif"
+  [[section.document]]
+  id = "planning"
+  fichier = "pilotage/planning.md"
+  titre = "Macro-planning"
+  origine = "collectif"
+  [[section.document]]
+  id = "rituels"
+  fichier = "pilotage/outillage_rituels.md"
+  titre = "Outil de suivi et rituels d'équipe"
+  origine = "collectif"
+  [[section.document]]
+  id = "presentation"
+  fichier = "pilotage/presentation_j2.md"
+  titre = "Présentation de 10 minutes (jalon J2)"
+  origine = "perso"
+  [[section.fichier]]
+  fichier = "pilotage/kpi_roi.xlsx"
+  titre = "Tableur KPI / ROI"
+
+[[section]]
+id = "veille"
+titre = "Veille"
+icone = "🔭"
+competence = "C4.1"
+resume = "Veille technologique et réglementaire : à écrire."
+  [[section.document]]
+  id = "veille"
+  fichier = "veille/veille.md"
+  titre = "Veille technologique et réglementaire"
+  origine = "perso"
+
+[[section]]
+id = "annexes"
+titre = "Annexes"
+icone = "📎"
+resume = "Qualification des sources de données, cartographie d'une organisation réelle (atelier 1)."
+  [[section.document]]
+  id = "donnees"
+  fichier = "annexes/donnees.md"
+  titre = "Qualification des sources de données"
+  origine = "collectif"
+  [[section.document]]
+  id = "organisation"
+  fichier = "annexes/cartographie_organisation.md"
+  titre = "Cartographie d'une organisation (Lactalis)"
+  origine = "collectif"
+  [[section.fichier]]
+  fichier = "annexes/trajectoire_36_mois.csv"
+  titre = "Trajectoire d'acquisition sur 36 mois (CSV)"
+  [[section.fichier]]
+  fichier = "annexes/arbre_indicateurs.html"
+  titre = "Arbre des indicateurs (page HTML)"

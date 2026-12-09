@@ -1,0 +1,17 @@
+# Complété par gateway.scan : les champs et commentaires écrits à la main sont conservés.
+# Le cadrage du projet (phase 2 du Cahier des TP, jalon J2) : chargé seulement avec GATEWAY_PROFILS=demo, comme le labo.
+[module]
+name = "cadrage"
+summary = "Le cadrage du projet : besoin, marché, spécification, pilotage et veille, lisibles dans le front (lecture de fichiers)"
+origine = "mixte"
+kind = "service"
+profil = "demo"
+tp = [2, 5, 6, 7, 8]
+pythonpath = ["."]
+entrypoint = "cadrage.app:app"
+framework = "fastapi"
+interface = "asgi"
+url = "http://cadrage:8000"
+health = "/health"
+native_errors = "json"
+openapi = "/openapi.json"
