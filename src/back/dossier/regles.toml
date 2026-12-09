@@ -160,6 +160,29 @@ mode = "distant"
 non = "N'envoie rien hors de la machine"
 non_local = "Modèle local : rien ne quitte la machine"
 
+# ---------------------------------------------------------------- Loi Informatique et Libertés
+# Ce que le droit français ajoute au RGPD. Même volet : la protection des données.
+
+[[regle]]
+id = "mineurs"
+volet = "rgpd"
+titre = "Moins de 15 ans : accord d'un parent"
+question = "Avant 15 ans, l'accord d'un parent est nécessaire, et l'information doit être compréhensible par un enfant."
+attendu = "l'âge minimum écrit dans les conditions d'utilisation, ou l'âge demandé à l'inscription et son test"
+sources = ["loi78:45.1", "loi78:45.2", "loi78:45.3"]
+si = ["comptes"]
+non = "Pas de compte utilisateur ici"
+
+[[regle]]
+id = "traceurs"
+volet = "rgpd"
+titre = "Cookies et traceurs"
+question = "Aucun cookie non indispensable sans l'accord de l'utilisateur ; les cookies techniques sont permis."
+attendu = "la liste des cookies posés par l'application, avec le rôle de chacun"
+sources = ["loi78:82.1", "loi78:82.2", "loi78:82.3.2"]
+si = ["interface"]
+non = "Pas d'écran : rien n'est déposé dans le navigateur"
+
 # ---------------------------------------------------------------- AI Act
 
 [[regle]]
@@ -232,8 +255,23 @@ sources = ["aiact:4"]
 si = ["ia", "dialogue"]
 non = "Pas de système d'IA face à l'utilisateur"
 
+# ---------------------------------------------------------------- Accessibilité (RGAA)
+# Le RGAA n'est obligatoire que pour les services publics et les grandes entreprises : ici, une bonne
+# pratique. On retient les critères qui comptent le plus pour un écran comme le nôtre.
+
+[[regle]]
+id = "accessibilite"
+volet = "acces"
+titre = "Utilisable par tous"
+question = "Une personne qui voit mal, ou qui navigue au clavier, peut utiliser l'application."
+attendu = "un audit des pages principales avec la grille du RGAA, et la déclaration d'accessibilité"
+sources = ["rgaa:1.1", "rgaa:3.2", "rgaa:8.3", "rgaa:11.1"]
+si = ["interface"]
+non = "Pas d'écran ici"
+
 # ---------------------------------------------------------------- Licences
-# Pas de texte officiel importé pour les licences : leur source est un lien.
+# Pas de texte officiel importé pour les licences : leur source est un lien, et leur explication en clair
+# est le point du référentiel nommé par « explication ».
 
 [[regle]]
 id = "odbl"
@@ -243,6 +281,7 @@ question = "Citer Open Food Facts sur ce qu'on diffuse du catalogue."
 attendu = "un test : le crédit figure dans la sortie"
 sources = []
 lien = "https://opendatacommons.org/licenses/odbl/1-0/"
+explication = "licences:odbl"
 si = ["catalogue"]
 non = "Ne diffuse pas le catalogue"
 
@@ -254,5 +293,6 @@ question = "Citer les auteurs des photos Open Food Facts réutilisées."
 attendu = "le crédit des photos dans le dossier et dans les sorties"
 sources = []
 lien = "https://creativecommons.org/licenses/by-sa/3.0/deed.fr"
+explication = "licences:ccbysa"
 si = ["photos_off"]
 non = "Ne réutilise pas de photos Open Food Facts"

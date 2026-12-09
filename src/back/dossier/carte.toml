@@ -32,6 +32,9 @@ constats = [
   { regle = "expose", etat = "todo", texte = "Streamlit écoute sur toutes les interfaces par défaut : vérifier server.address." },
   { regle = "acces", etat = "ko", texte = "Aucun contrôle : le routeur sert toutes les routes à n'importe qui." },
   { regle = "aiact", etat = "todo", texte = "Aucune mention « vous échangez avec une IA » à l'écran." },
+  { regle = "mineurs", etat = "todo", texte = "Aucun âge minimum écrit, et aucun âge demandé pour les comptes." },
+  { regle = "traceurs", etat = "todo", texte = "Lister les cookies que Streamlit dépose et vérifier qu'ils sont tous techniques." },
+  { regle = "accessibilite", etat = "todo", texte = "Aucun audit fait : contrastes du thème, navigation au clavier et textes des images à vérifier." },
 ]
 
 [[noeud]]

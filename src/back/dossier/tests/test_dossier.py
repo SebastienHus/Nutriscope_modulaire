@@ -16,7 +16,8 @@ from fastapi.testclient import TestClient
 
 from dossier import chemins, textes
 from dossier.app import app, get_dossier, page_html
-from dossier.conformite import Dossier, charger_fiches, charger_parcours, entete, etat_regle, markdown_simple, Fiche
+from dossier.conformite import (Dossier, charger_fiches, charger_parcours, entete, etat_regle, markdown_simple,
+                                points_de_regle, Fiche)
 from dossier.verifier import ports_compose, regrouper, sonde_expose, sonde_secrets
 
 REGLES = tomllib.loads(chemins.REGLES.read_text(encoding="utf-8"))["regle"]
@@ -36,6 +37,22 @@ def test_every_rule_source_exists_in_the_official_text(regle):
 def test_every_rule_has_a_source_and_known_facts(regle):
     assert regle["sources"] or regle.get("lien"), "une règle sans texte ni lien n'a pas d'origine"
     assert set(regle["si"]) <= FAITS_CONNUS
+
+
+def test_every_point_a_rule_comes_from_is_explained_in_plain_words():
+    # Les liens des cartes mènent à l'explication en clair : elle doit exister, sinon le lien mène au vide
+    explications = Dossier().explications()
+    for regle in REGLES:
+        for point in points_de_regle(regle):
+            assert point in explications, f"{regle['id']} : pas d'explication en clair pour {point}"
+            assert explications[point].sections.get("phrase"), f"{point} : il manque « En une phrase »"
+
+
+def test_every_explanation_targets_a_real_passage():
+    for e in Dossier().explications().values():
+        assert e.texte in textes.TEXTES, e.chemin
+        if e.article is not None and textes.TEXTES[e.texte]["format"] != "lien":
+            assert e.article in textes.charger(e.texte)["articles"], e.chemin
 
 
 def test_every_declaration_uses_known_facts_and_rules():
@@ -95,6 +112,36 @@ def test_official_text_is_cut_by_article_paragraph_and_point():
                                                   "texte": "la personne a donné son consentement explicite;"}
     assert document["articles"]["4"]["paragraphes"][0]["points"][0]["id"] == "4.15"   # article sans paragraphe
     assert document["considerants"]["35"].startswith("Les données concernant la santé")
+
+
+PAGE_CNIL = """<html><body><div class="ctn-gen-texte-wysiswyg">
+<h2>Titre II : Traitements relevant du RGPD</h2>
+<h3>Chapitre I<sup>er</sup> : Dispositions générales</h3>
+<h6><strong>Article 45</strong></h6>
+<p>Un mineur peut consentir seul à compter de l'âge de quinze ans.</p>
+<p>Avant quinze ans, le consentement est donné conjointement :</p>
+<ol><li>par le mineur ;</li><li>par le titulaire de l'autorité parentale.</li></ol>
+<hr><h6><strong>Article 1<sup>er</sup></strong></h6><p>L'informatique doit être au service de chaque citoyen.</p>
+</div></body></html>"""
+
+
+def test_the_french_law_is_cut_by_article_paragraph_and_enumeration():
+    articles = textes.decouper_loi(PAGE_CNIL)["articles"]
+    art45 = articles["45"]
+    assert art45["titre"] == "Chapitre Ier : Dispositions générales"
+    assert [p["id"] for p in art45["paragraphes"]] == ["45.1", "45.2"]
+    assert [q["id"] for q in art45["paragraphes"][1]["points"]] == ["45.2.1", "45.2.2"]
+    assert "1" in articles   # « Article 1er »
+
+
+def test_the_accessibility_criteria_become_theme_criterion_test():
+    brut = json.dumps({"topics": [{"topic": "Formulaires", "number": 11, "criteria": [{"criterium": {
+        "number": 1, "title": "Chaque [champ](#champ) a-t-il une étiquette ?",
+        "tests": {"1": ["Le champ `<input>` a-t-il une étiquette ?"]}}}]}]})
+    art = textes.decouper_rgaa(brut)["articles"]["11"]
+    assert art["titre"] == "Formulaires"
+    assert art["paragraphes"][0]["id"] == "11.1" and art["paragraphes"][0]["texte"] == "Chaque champ a-t-il une étiquette ?"
+    assert art["paragraphes"][0]["points"][0]["id"] == "11.1.1"
 
 
 # --- Le calcul des états, sur un petit projet écrit dans un dossier temporaire -----------------
@@ -314,7 +361,11 @@ def test_page_data_cannot_close_the_script_tag():
 def test_the_real_page_is_built_from_the_real_project():
     donnees = Dossier().page()
     assert {"produits", "front", "gateway"} <= {n["id"] for n in donnees["noeuds"]}
-    assert "rgpd:9" in donnees["articles"] and donnees["articles"]["rgpd:9"]["clair"]
+    onglets = {t["cle"]: t for t in donnees["referentiel"]}
+    assert list(onglets) == ["rgpd", "aiact", "loi78", "rgaa", "licences"]
+    rgpd9 = next(p for p in onglets["rgpd"]["points"] if p["numero"] == "9")
+    assert rgpd9["clair"]["phrase"] and "sante" in rgpd9["cite_par"] and "9.2.a" in rgpd9["passages"]
+    assert len(onglets["rgpd"]["officiel"]) == 99       # le texte officiel complet, pas seulement les articles cités
     html = page_html(donnees)
     assert "/*__DONNEES__*/" not in html
 

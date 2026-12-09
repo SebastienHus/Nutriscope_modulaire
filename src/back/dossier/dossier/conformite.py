@@ -36,7 +36,7 @@ MODES = ("local", "distant")
 FORCE = {"test": 3, "sonde": 3, "adr": 2, "doc": 2, "capture": 2, "code": 1}
 TITRES_FICHE = {"le risque": "risque", "ce qu'on a mis en place": "mesure", "ce qui manque": "manque",
                 "ce que ça ne couvre pas": "limites"}
-TITRES_CLAIR = {"en clair": "clair", "pour nutriscope": "projet"}
+TITRES_CLAIR = {"en une phrase": "phrase", "en clair": "clair", "pour nutriscope": "projet"}
 
 
 # --- Lecture des fichiers ----------------------------------------------------------------------
@@ -147,6 +147,47 @@ def identifiant_test(module: str, ref: str, modules: Path = chemins.MODULES) -> 
 
 def charger_regles(chemin: Path = chemins.REGLES) -> list[dict]:
     return lire_toml(chemin)["regle"]
+
+
+def points_de_regle(regle: dict) -> list[str]:
+    """Les points du référentiel d'où vient une règle : « rgpd:9 » pour les sources rgpd:9.1 et rgpd:9.2.a,
+    plus son « explication » quand le texte n'est pas importé (« licences:odbl »)."""
+    points = [s.split(".")[0] for s in regle["sources"]] + ([regle["explication"]] if regle.get("explication") else [])
+    return list(dict.fromkeys(points))
+
+
+def ordre_numero(numero: str) -> tuple:
+    """ "20-1" → (20, 1) : les articles dans l'ordre du texte, pas dans l'ordre alphabétique."""
+    return tuple(int(n) for n in re.findall(r"\d+", numero)) or (10**6, numero)
+
+
+@dataclass
+class Explication:
+    """Un fichier sources/clair/<texte>/*.md : un point du texte (ou le texte entier) dit en langage courant."""
+    texte: str
+    article: str | None          # None : la présentation du texte
+    titre: str
+    sections: dict[str, str]
+    statut: str | None
+    redige_par: str | None
+    relu_par: str | None
+    chemin: str
+
+    @property
+    def cle(self) -> str:
+        return f"{self.texte}:{self.article}"
+
+
+def charger_explications(dossier: Path = chemins.CLAIR) -> list[Explication]:
+    explications = []
+    for fichier in sorted(dossier.glob("*/*.md")):
+        meta, corps = entete(fichier.read_text(encoding="utf-8"))
+        article = meta.get("article")
+        explications.append(Explication(
+            texte=meta.get("texte", fichier.parent.name), article=str(article) if article is not None else None,
+            titre=meta.get("titre", ""), sections=sections(corps, TITRES_CLAIR), statut=meta.get("statut"),
+            redige_par=meta.get("redige_par"), relu_par=meta.get("relu_par"), chemin=_relatif(fichier)))
+    return explications
 
 
 def charger_noeuds(carte: Path = chemins.CARTE, modules: Path = chemins.MODULES) -> tuple[list[dict], list[dict]]:
@@ -344,47 +385,83 @@ class Dossier:
                  for n in noeuds if "faits" in n}
         return noeuds, liens, etats, expositions(noeuds, liens, etats, mode)
 
+    def explications(self) -> dict[str, Explication]:
+        """Les explications en clair, par point (« rgpd:9 ») ; la présentation d'un texte sous « rgpd:None »."""
+        return {e.cle: e for e in charger_explications(self.clair)}
+
     def article(self, cle: str, numero: str) -> dict:
         """Un article : texte officiel, explication en clair (si écrite) et les règles qui le citent."""
-        document = textes.charger(cle, self.officiel)
-        article = document["articles"][numero]
-        meta, corps = entete(c.read_text(encoding="utf-8")) if (c := self.clair / cle / f"art-{int(numero):03d}.md").exists() else ({}, "")
-        cite_par = [r["id"] for r in self.regles if any(s.split(".")[0] == f"{cle}:{numero}" for s in r["sources"])]
+        article = textes.charger(cle, self.officiel)["articles"][numero]
+        explication = self.explications().get(f"{cle}:{numero}")
+        cite_par = [r["id"] for r in self.regles if f"{cle}:{numero}" in points_de_regle(r)]
         return {
             "cle": f"{cle}:{numero}", "texte": cle, "numero": numero, "titre": article["titre"],
-            "paragraphes": article["paragraphes"], "clair": sections(corps, TITRES_CLAIR) if corps else None,
-            "statut_clair": meta.get("statut"), "redige_par": meta.get("redige_par"), "relu_par": meta.get("relu_par"),
-            "cite_par": cite_par,
+            "paragraphes": article["paragraphes"], "clair": explication.sections if explication else None,
+            "statut_clair": explication and explication.statut, "redige_par": explication and explication.redige_par,
+            "relu_par": explication and explication.relu_par, "cite_par": cite_par,
         }
 
     def textes(self) -> dict:
         return {cle: {k: v for k, v in textes.charger(cle, self.officiel).items()
-                      if k in ("nom", "cite", "lien", "celex", "version", "recupere_le", "source")}
+                      if k in ("nom", "titre", "cite", "lien", "liens", "format", "celex", "version", "recupere_le", "source")}
+                | {"format": textes.TEXTES[cle]["format"]}
                 for cle in textes.TEXTES}
 
+    def referentiel(self) -> list[dict]:
+        """Un onglet par texte : sa présentation, ses points expliqués en clair (ceux d'où viennent les
+        règles, et tous ceux qu'on a pris le temps d'expliquer), puis le texte officiel complet."""
+        explications = self.explications()
+        cites: dict[str, dict] = {}      # point → {règles qui le citent, passages cités}
+        for regle in self.regles:
+            for point in points_de_regle(regle):
+                entree = cites.setdefault(point, {"cite_par": [], "passages": []})
+                entree["cite_par"].append(regle["id"])
+                entree["passages"] += [s.split(":")[1] for s in regle["sources"] if s.split(".")[0] == point]
+        onglets = []
+        for cle, meta in self.textes().items():
+            document = textes.charger(cle, self.officiel)
+            numeros = {k.split(":")[1] for k in list(cites) + list(explications) if k.startswith(f"{cle}:") and k != f"{cle}:None"}
+            points = []
+            for numero in sorted(numeros, key=ordre_numero):
+                e, c = explications.get(f"{cle}:{numero}"), cites.get(f"{cle}:{numero}", {"cite_par": [], "passages": []})
+                officiel = document["articles"].get(numero)
+                points.append({
+                    "cle": f"{cle}:{numero}", "numero": numero,
+                    "titre": (e and e.titre) or (officiel or {}).get("titre", numero),
+                    "titre_officiel": (officiel or {}).get("titre", ""),
+                    "clair": e.sections if e else None, "statut": e and e.statut, "redige_par": e and e.redige_par,
+                    "relu_par": e and e.relu_par, "fichier": e.chemin if e else None,
+                    "cite_par": c["cite_par"], "passages": sorted(set(c["passages"]), key=ordre_numero),
+                })
+            presentation = explications.get(f"{cle}:None")
+            onglets.append({
+                "cle": cle, **meta,
+                "presentation": presentation and {"titre": presentation.titre, **presentation.sections,
+                                                  "statut": presentation.statut, "fichier": presentation.chemin},
+                "points": points,
+                "officiel": [document["articles"][n] for n in sorted(document["articles"], key=ordre_numero)],
+                "annexes": [{"numero": n, "texte": t} for n, t in document.get("annexes", {}).items()],
+            })
+        return onglets
+
     def page(self) -> dict:
-        """Les données de la page : les deux modes, les articles cités et les fiches, d'un seul tenant."""
+        """Les données de la page : les deux modes, le référentiel des textes et les fiches, d'un seul tenant."""
         rapport = charger_rapport(self.rapport_json)
         par_mode = {mode: self.etats(mode) for mode in MODES}
         noeuds, liens = par_mode["local"][0], par_mode["local"][1]
-        cites = sorted({s.split(".")[0] for r in self.regles for s in r["sources"]})
-        articles = {}
-        for cle_article in cites:
-            cle, numero = cle_article.split(":")
-            articles[cle_article] = self.article(cle, numero)
         fiches = {}
         for f in self.fiches():
             fiches[f.id] = {**f.__dict__, "verifiees": etat_fiche(f, rapport, self.modules)["preuves"],
                             "liees": [{**l, "chemin": chemin_preuve(f.module, l["ref"], self.modules)} for l in f.liees]}
         return {
             "textes": self.textes(),
-            "regles": self.regles,
+            "referentiel": self.referentiel(),
+            "regles": [{**r, "points": points_de_regle(r)} for r in self.regles],
             "noeuds": [{k: v for k, v in n.items() if k != "constats"} for n in noeuds],
             "liens": liens,
             "parcours": charger_parcours(self.carte),
             "etats": {mode: par_mode[mode][2] for mode in MODES},
             "expositions": {mode: par_mode[mode][3] for mode in MODES},
-            "articles": articles,
             "fiches": fiches,
             "verification": {k: rapport[k] for k in ("date", "commit", "branche", "duree_s") if k in rapport} if rapport else None,
             "genere_le": date.today().isoformat(),

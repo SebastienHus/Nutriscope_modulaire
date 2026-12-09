@@ -196,7 +196,53 @@ details.na li b { color: var(--ink-2); font-weight: 600; }
 .vlist li { display: grid; grid-template-columns: 62px 1fr; gap: 4px 10px; font-size: 14px; }
 .vlist .why { grid-column: 2; color: var(--ink-2); font-size: 13.5px; }
 .manque { color: var(--ko); }
+.vtag.acces { background: var(--accent-soft); color: var(--accent); }
 footer { font-size: 12.5px; color: var(--ink-3); }
+
+/* Deux vues : la carte, et les textes officiels (onglet par texte, bascule clair / officiel) */
+.vues { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--line); }
+.vues button { font: 600 14.5px var(--font-text); padding: 9px 14px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--ink-2); cursor: pointer; margin-bottom: -1px; }
+.vues button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+.textes { display: grid; gap: 16px; }
+.t-barre { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; }
+.retour { font: 600 13.5px var(--font-text); border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+.onglets { display: flex; flex-wrap: wrap; gap: 6px; }
+.onglets button { font: 600 14px var(--font-text); padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); color: var(--ink-2); cursor: pointer; }
+.onglets button[aria-selected="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.t-feuille { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: grid; gap: 18px; }
+.t-entete { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: start; justify-content: space-between; }
+.t-entete h2 { margin: 2px 0 4px; font-size: 22px; max-width: 60ch; }
+.foi { font-size: 13px; color: var(--ink-2); background: var(--zone); border-radius: 8px; padding: 8px 12px; margin: 0; }
+.foi a, .liens a { color: var(--accent); }
+.presentation { border-radius: 10px; background: var(--accent-soft); padding: 16px 18px; display: grid; gap: 8px; }
+.phrase { font-size: 17px; font-weight: 600; line-height: 1.45; margin: 0; }
+.prose { font-size: 15.5px; line-height: 1.6; max-width: 72ch; }
+.prose p { margin: 0 0 10px; } .prose ul { margin: 0 0 10px; padding-left: 22px; } .prose li { margin-bottom: 4px; }
+.prose code { font-family: var(--font-mono); font-size: 13px; }
+.pour { border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; }
+.pour h4, .pt h4 { margin: 0 0 6px; font: 600 12px var(--font-mono); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); }
+.sommaire { display: flex; flex-wrap: wrap; gap: 6px; }
+.sommaire button { font: 500 13px var(--font-text); border: 1px solid var(--line); background: var(--zone); color: var(--ink); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+.pt { border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: grid; gap: 12px; scroll-margin-top: 12px; }
+.pt.vise { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.pt-tete { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; justify-content: space-between; }
+.pt-tete h3 { margin: 0; font-size: 19px; }
+.pt-num { font: 600 12px var(--font-mono); color: var(--ink-3); }
+.regles-pt { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.regles-pt li { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 14px; }
+.pt-actions { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.btn-off { font: 600 13px var(--font-text); color: var(--ink); background: var(--zone); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+.btn-off[aria-expanded="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.recherche { display: grid; gap: 4px; font-size: 12px; color: var(--ink-3); max-width: 420px; }
+.recherche input { font: 15px var(--font-text); padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--zone); color: var(--ink); }
+details.art { border-top: 1px solid var(--line); padding: 8px 0; scroll-margin-top: 12px; }
+details.art > summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; font-size: 15px; list-style-position: outside; }
+details.art > summary b { font-family: var(--font-mono); font-size: 13px; white-space: nowrap; }
+details.art .officiel { margin-top: 10px; max-height: none; }
+details.art.vise > summary { color: var(--accent); }
+.badge-clair { font: 600 11.5px var(--font-text); color: var(--accent); background: var(--accent-soft); border: 0; border-radius: 999px; padding: 2px 9px; cursor: pointer; }
+.compte { font-size: 13px; color: var(--ink-3); }
+.liens { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 15px; }
 </style>
 </head>
 <body>
@@ -205,7 +251,7 @@ footer { font-size: 12.5px; color: var(--ink-3); }
     <div>
       <div class="eyebrow">NutriScope modulaire · dossier de conformité</div>
       <h1>Carte de conformité</h1>
-      <p class="lede">Clique sur un composant du schéma : les règles qui le concernent (RGPD, AI Act, licences), ce qui est en place et ce qui le prouve. Chaque règle renvoie au texte officiel ; chaque coche verte à sa fiche de mesure.</p>
+      <p class="lede">Clique sur un composant du schéma : les règles qui le concernent, ce qui est en place et ce qui le prouve. Chaque règle renvoie à son explication en clair, puis au texte officiel ; chaque coche verte à sa fiche de mesure.</p>
     </div>
     <div class="mode">
       <div class="seg" role="group" aria-label="Où tournent les modèles">
@@ -215,6 +261,18 @@ footer { font-size: 12.5px; color: var(--ink-3); }
       <span id="verif" class="verif"></span>
     </div>
   </header>
+  <nav class="vues" role="tablist" aria-label="Vues">
+    <button role="tab" id="v-carte" aria-selected="true">Carte de conformité</button>
+    <button role="tab" id="v-textes" aria-selected="false">Textes officiels</button>
+  </nav>
+  <section class="textes" id="vue-textes" hidden>
+    <div class="t-barre">
+      <button class="retour" id="retour">← Retour à la carte</button>
+      <div class="onglets" id="onglets" role="tablist" aria-label="Textes"></div>
+    </div>
+    <div class="t-feuille" id="t-feuille"></div>
+  </section>
+  <div id="vue-carte" style="display:contents">
   <div class="expos" id="expos" aria-live="polite"></div>
   <section class="board" aria-label="Schéma de l'architecture">
     <div class="parcours-bar" id="parcours-bar"></div>
@@ -229,6 +287,7 @@ footer { font-size: 12.5px; color: var(--ink-3); }
     <ol class="etapes" id="etapes" aria-live="polite" hidden></ol>
   </section>
   <section class="panel" id="panel" aria-live="polite"><div id="fiche"></div></section>
+  </div>
   <div id="scrim" class="scrim" hidden></div>
   <aside id="drawer" class="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="dtitle"></aside>
   <footer id="pied"></footer>
@@ -239,7 +298,9 @@ const D = /*__DONNEES__*/null;
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const NOEUDS = D.noeuds, PAR_ID = Object.fromEntries(D.noeuds.map(n => [n.id, n]));
 const REGLES = Object.fromEntries(D.regles.map(r => [r.id, r]));
-const VOLETS = { rgpd:'RGPD', ia:'IA', licence:'Licences' };
+const VOLETS = { rgpd:'RGPD', ia:'IA', acces:'Accessibilité', licence:'Licences' };
+const REF = D.referentiel, TEXTE = Object.fromEntries(REF.map(t => [t.cle, t]));
+const POINTS = Object.fromEntries(REF.flatMap(t => t.points.map(p => [p.cle, { ...p, texte: t.cle }])));
 const STATUT_PREUVE = { passe:'test passé', echec:'test en échec', absent:'introuvable', non_verifie:'pas encore vérifié',
   present:'présent', a_reverifier:'modifié depuis la validation', ok:'sonde ok', ko:'sonde en échec' };
 const FORCE_TXT = { forte:'preuve forte : rejouée à chaque vérification', moyenne:'preuve documentée', faible:'preuve faible : du code seul, sans test' };
@@ -333,10 +394,19 @@ function draw() {
   svg.insertAdjacentHTML('beforeend', m);
 }
 
-const srcLabel = s => { const [cle, chemin] = s.split(':'); return `${D.textes[cle]?.nom || cle} ${chemin}`; };
+// Le nom court d'un point du référentiel : « RGPD art. 9 », « RGAA thème 11 », « Licence ODbL »
+const pointLabel = cle => {
+  const [t, n] = cle.split(':'), texte = TEXTE[t], p = POINTS[cle];
+  if (!texte) return cle;
+  if (texte.format === 'lien') return p ? p.titre : n;
+  return `${texte.nom} ${texte.format === 'rgaa' ? 'thème' : 'art.'} ${n}`;
+};
+// Les sources d'une règle mènent à leur explication en clair ; le texte officiel est à un clic de là
 const sourcesHtml = r => {
-  const liens = (r.sources || []).map(s => `<button class="linkbtn" data-art="${esc(s)}">${esc(srcLabel(s))}</button>`);
-  if (r.lien) liens.push(`<a class="linkbtn" href="${esc(r.lien)}" target="_blank" rel="noopener">texte de la licence</a>`);
+  const liens = (r.points || []).map(cle => {
+    const passages = (r.sources || []).filter(s => s.split('.')[0] === cle).map(s => s.split(':')[1]).filter(x => x !== cle.split(':')[1]);
+    return `<button class="linkbtn" data-point="${esc(cle)}" title="Voir l'explication en clair">${esc(pointLabel(cle))}${passages.length ? ` (${esc(passages.join(', '))})` : ''}</button>`;
+  });
   return `<div class="refs">Source : ${liens.join('') || '—'}</div>`;
 };
 const proofList = ps => ps.length ? `<ul class="proofs">${ps.map(p => `<li><span class="ptype ${esc(p.type)}">${esc(p.type.toUpperCase())}</span><span><code>${esc(p.ref)}</code><span class="pst ${esc(p.statut)}">${esc(STATUT_PREUVE[p.statut] || p.statut)}</span>${p.montre ? ` <span class="d">· ${esc(p.montre)}</span>` : ''}</span></li>`).join('')}</ul>` : '';
@@ -379,7 +449,7 @@ function renderPanel() {
     <div class="head">
       <div class="panel-top"><div class="eyebrow">${esc(n.genre === 'job' ? 'Job ou bibliothèque' : n.genre === 'stockage' ? 'Stockage' : 'Service')}${n.module ? ' · module' : ''}</div><h2>${esc(n.nom)}</h2><div class="sub">${esc(n.sous_titre)}</div><p class="desc">${esc(n.description)}</p><div class="pills">${pills.join('')}</div>
         <div class="declare">Faits et constats déclarés dans <code>${esc(n.declare_dans)}</code></div></div>
-      <div class="head-right">${pick}<div class="seg" role="group" aria-label="Volet">${vbtn('tout','Tout')}${vbtn('rgpd','RGPD')}${vbtn('ia','IA')}${vbtn('licence','Licences')}</div></div>
+      <div class="head-right">${pick}<div class="seg" role="group" aria-label="Volet">${vbtn('tout','Tout')}${Object.entries(VOLETS).map(([id, label]) => vbtn(id, label)).join('')}</div></div>
     </div>
     ${concerned.length ? `<div class="cols">${col('ko', 'À corriger', 'Rien à corriger')}${col('todo', 'À faire', 'Rien en attente')}${col('ok', 'Respecté', "Rien de prouvé pour l'instant")}</div>` : `<p class="info">Aucune règle de ce volet ne s'applique à ${esc(n.nom)}.</p>`}
     <div class="keybox"><span><span class="ptype test">TEST</span><span class="ptype sonde">SONDE</span> rejouées à chaque vérification</span>
@@ -404,28 +474,138 @@ function openDrawer(html) { lastFocus = document.activeElement; drawer.innerHTML
 function closeDrawer() { drawer.hidden = true; scrim.hidden = true; if (lastFocus) lastFocus.focus(); }
 const dhead = (eyebrow, titre) => `<div class="dtop"><div><div class="eyebrow">${eyebrow}</div><h2 id="dtitle">${titre}</h2></div><button class="close">Fermer</button></div>`;
 
-function openArticle(ref) {
-  const [cle, chemin] = ref.split(':');
-  const numero = chemin.split('.')[0];
-  const a = D.articles[`${cle}:${numero}`], t = D.textes[cle];
-  if (!a) { openDrawer(`${dhead(esc(t?.nom || cle), 'Article introuvable')}<p>${esc(ref)} n'est pas dans les textes importés.</p>`); return; }
-  const par = p => `<div class="par${p.id === chemin ? ' hl' : ''}"><span class="num">${esc(p.id)}</span><span>${esc(p.texte)}</span></div>` +
-    p.points.map(q => `<div class="par point${q.id === chemin ? ' hl' : ''}"><span class="num">${esc(q.etiquette)}</span><span>${esc(q.texte)}</span></div>`).join('');
-  const backs = a.cite_par.map(id => {
-    const r = REGLES[id];
-    const mods = NOEUDS.filter(n => n.faits).map(n => [n, etats(n.id).find(e => e.regle === id)]).filter(([, e]) => e && e.etat !== 'na')
-      .map(([n, e]) => `<button class="modbtn ${e.etat}" data-mod="${esc(n.id)}">${e.etat === 'ok' ? '✓' : e.etat === 'ko' ? '✕' : '◯'} ${esc(n.nom)}</button>`);
-    return `<li><b>${esc(r.titre)}</b>${mods.join('') || '<span class="srcline">aucun composant concerné dans ce mode</span>'}</li>`;
-  }).join('');
-  const clair = a.clair
-    ? `${a.clair.clair || ''}${a.clair.projet ? `<h3 style="margin-top:12px">Pour NutriScope</h3>${a.clair.projet}` : ''}<span class="statut ${esc(a.statut_clair)}">${a.statut_clair === 'relu' ? `Relu par ${esc(a.relu_par)}` : `Explication non juridique, à relire · ${esc(a.redige_par)}`}</span>`
-    : `<p class="info">Explication pas encore écrite. Elle se rédige dans <code>sources/clair/${esc(cle)}/art-${String(numero).padStart(3, '0')}.md</code>.</p>`;
-  openDrawer(`${dhead(`${esc(t.nom)} · article ${esc(numero)}`, esc(a.titre))}
-    <section><h3>Texte officiel</h3><div class="officiel" id="officiel">${a.paragraphes.map(par).join('')}</div>
-      <p class="srcline" style="margin-top:8px">${esc(t.cite)} · ${esc(t.version)} · récupéré le ${esc(t.recupere_le)}<br>${esc(t.lien)}</p></section>
-    <section class="clair"><h3>En clair</h3>${clair}</section>
-    <section><h3>Ce que ça donne chez NutriScope</h3><ul class="backs">${backs}</ul></section>`);
-  const hl = drawer.querySelector('.par.hl'); if (hl) hl.scrollIntoView({ block: 'nearest' });
+// ---- Vue « Textes officiels » : un onglet par texte, chacun en clair ou dans sa version officielle ----
+let vue = 'carte', texteCle = REF[0]?.cle, affichage = 'clair', scrollCarte = 0, filtre = '';
+const ouverts = new Set();          // les « Afficher le texte officiel » dépliés, par point
+
+// Un paragraphe officiel et ses points ; « vises » : les passages à surligner (ceux que citent les règles)
+function parHtml(p, texte, vises) {
+  const num = p.etiquette || (texte.format === 'cnil' ? `al. ${p.numero}` : p.id);
+  return `<div class="par${vises.has(p.id) ? ' hl' : ''}"><span class="num">${esc(num)}</span><span>${esc(p.texte)}</span></div>` +
+    p.points.map(q => `<div class="par point${vises.has(q.id) ? ' hl' : ''}"><span class="num">${esc(q.etiquette)}</span><span>${esc(q.texte)}</span></div>`).join('');
+}
+const articleOfficiel = (texte, numero) => texte.officiel.find(a => a.numero === numero);
+const officielHtml = (texte, a, vises = new Set()) =>
+  `<div class="officiel">${a.paragraphes.map(p => parHtml(p, texte, vises)).join('') || '<span class="srcline">article vide (abrogé ?)</span>'}</div>`;
+const statutHtml = x => x.statut === 'relu' ? `<span class="statut relu">Relu par ${esc(x.relu_par)}</span>`
+  : `<span class="statut">Explication à relire, pas un avis juridique</span>`;
+const sourceHtml = t => `<p class="foi">${t.format === 'lien' ? 'Texte non recopié ici : il se lit sur le site de la licence.'
+  : `${esc(t.cite)} · ${esc(t.version)}${t.recupere_le ? ` · récupéré le ${esc(t.recupere_le)}` : ''}`}
+  · Texte qui fait foi : <a href="${esc(t.lien)}" target="_blank" rel="noopener">${esc(t.lien.replace(/^https?:\/\//, '').split('/')[0])}</a></p>`;
+
+function regleLigne(id) {
+  const r = REGLES[id];
+  const mods = NOEUDS.filter(n => n.faits).map(n => [n, etats(n.id).find(e => e.regle === id)]).filter(([, e]) => e && e.etat !== 'na')
+    .map(([n, e]) => `<button class="modbtn ${e.etat}" data-mod="${esc(n.id)}" title="Voir ${esc(n.nom)} sur la carte">${e.etat === 'ok' ? '✓' : e.etat === 'ko' ? '✕' : '◯'} ${esc(n.nom)}</button>`);
+  return `<li><b>${esc(r.titre)}</b>${mods.join('') || '<span class="srcline">aucun composant concerné en ce moment</span>'}</li>`;
+}
+
+function pointHtml(t, p) {
+  const c = p.clair || {}, a = articleOfficiel(t, p.numero), ouvert = ouverts.has(p.cle);
+  const label = t.format === 'lien' ? 'Licence' : t.format === 'rgaa' ? `Thème ${p.numero}` : `Article ${p.numero}`;
+  const corps = p.clair
+    ? `${c.phrase ? `<p class="phrase">${c.phrase.replace(/^<p>|<\/p>$/g, '')}</p>` : ''}<div class="prose">${c.clair || ''}</div>
+       ${c.projet ? `<div class="pour prose"><h4>Pour NutriScope</h4>${c.projet}</div>` : ''}`
+    : `<p class="info">Explication pas encore écrite : elle se rédige dans <code>sources/clair/${esc(t.cle)}/</code>.</p>`;
+  return `<article class="pt" id="pt-${esc(p.cle.replace(':', '-'))}">
+    <div class="pt-tete"><div><div class="pt-num">${esc(t.nom)} · ${esc(label)}${p.passages.length && a ? ` · passages cités : ${esc(p.passages.join(', '))}` : ''}</div><h3>${esc(p.titre)}</h3></div>${p.clair ? statutHtml(p) : ''}</div>
+    ${corps}
+    ${p.cite_par.length ? `<div><h4>Les règles qui en viennent, et où elles en sont</h4><ul class="regles-pt">${p.cite_par.map(regleLigne).join('')}</ul></div>` : ''}
+    <div class="pt-actions">${a ? `<button class="btn-off" data-deplier="${esc(p.cle)}" aria-expanded="${ouvert}">${ouvert ? 'Masquer' : 'Afficher'} le texte officiel</button>
+      <button class="linkbtn" data-officiel="${esc(p.cle)}">Lire dans le texte complet ›</button>` : ''}</div>
+    ${a && ouvert ? `<div><div class="srcline" style="margin-bottom:6px">${esc(t.cite)} · ${esc(label)}${a.titre ? ` · ${esc(a.titre)}` : ''}</div>${officielHtml(t, a, new Set(p.passages))}</div>` : ''}
+  </article>`;
+}
+
+function renderClair(t) {
+  const pr = t.presentation;
+  return `${pr ? `<div class="presentation">${pr.phrase ? `<p class="phrase">${pr.phrase.replace(/^<p>|<\/p>$/g, '')}</p>` : ''}<div class="prose">${pr.clair || ''}</div>
+      ${pr.projet ? `<div class="pour prose"><h4>Pour NutriScope</h4>${pr.projet}</div>` : ''}${statutHtml(pr)}</div>` : ''}
+    ${t.points.length ? `<div><h4 class="pt-num" style="margin:0 0 6px">${t.points.length} points expliqués</h4><div class="sommaire">${t.points.map(p => `<button data-aller="${esc(p.cle)}">${esc(pointLabel(p.cle))} · ${esc(p.titre)}</button>`).join('')}</div></div>` : ''}
+    ${t.points.map(p => pointHtml(t, p)).join('')}`;
+}
+
+function renderOfficiel(t) {
+  if (t.format === 'lien') return `<ul class="liens">${(t.liens || []).map(([titre, url]) => `<li><a href="${esc(url)}" target="_blank" rel="noopener">${esc(titre)}</a></li>`).join('')}</ul>`;
+  const expliques = new Set(t.points.map(p => p.numero));
+  const unite = t.format === 'rgaa' ? 'Thème' : 'Article';
+  return `<label class="recherche">Chercher un ${unite.toLowerCase()} : numéro ou mot du texte<input id="filtre" type="search" value="${esc(filtre)}" placeholder="ex. 9, santé, consentement"></label>
+    <div id="arts">${t.officiel.map(a => `<details class="art" id="off-${esc(t.cle)}-${esc(a.numero)}" data-num="${esc(a.numero)}">
+      <summary><b>${unite} ${esc(a.numero)}</b><span>${esc(a.titre)}</span>${expliques.has(a.numero) ? `<button class="badge-clair" data-point="${esc(t.cle)}:${esc(a.numero)}">expliqué en clair ›</button>` : ''}</summary></details>`).join('')}
+    ${t.annexes.map(x => `<details class="art" data-annexe="${esc(x.numero)}"><summary><b>Annexe ${esc(x.numero)}</b><span>${esc(x.texte.slice(0, 90))}…</span></summary></details>`).join('')}</div>
+    <p class="compte" id="compte"></p>`;
+}
+
+function renderTextes() {
+  const t = TEXTE[texteCle];
+  document.getElementById('onglets').innerHTML = REF.map(x => `<button role="tab" data-texte="${esc(x.cle)}" aria-selected="${x.cle === texteCle}">${esc(x.nom)}</button>`).join('');
+  document.getElementById('t-feuille').innerHTML = `
+    <div class="t-entete"><div><div class="eyebrow">${esc(t.cite)}</div><h2>${esc(t.titre)}</h2></div>
+      <div class="seg" role="group" aria-label="Version du texte">
+        <button data-affichage="clair" aria-pressed="${affichage === 'clair'}">En clair</button>
+        <button data-affichage="officiel" aria-pressed="${affichage === 'officiel'}">Texte officiel</button></div></div>
+    ${sourceHtml(t)}
+    ${affichage === 'clair' ? renderClair(t) : renderOfficiel(t)}`;
+  if (affichage === 'officiel') appliquerFiltre();
+}
+
+// Le contenu d'un article officiel n'est construit qu'à l'ouverture : le RGPD seul en compte 99
+function remplirArticle(det) {
+  if (det.dataset.rempli) return;
+  const t = TEXTE[texteCle];
+  if (det.dataset.annexe) det.insertAdjacentHTML('beforeend', `<div class="officiel"><span>${esc(t.annexes.find(x => x.numero === det.dataset.annexe).texte)}</span></div>`);
+  else {
+    const p = t.points.find(x => x.numero === det.dataset.num);
+    det.insertAdjacentHTML('beforeend', officielHtml(t, articleOfficiel(t, det.dataset.num), new Set(p ? p.passages : [])));
+  }
+  det.dataset.rempli = '1';
+}
+const contenuArticle = a => [a.numero, a.titre, ...a.paragraphes.flatMap(p => [p.texte, ...p.points.map(q => q.texte)])].join(' ').toLowerCase();
+function appliquerFiltre() {
+  const t = TEXTE[texteCle], q = filtre.trim().toLowerCase(), boites = document.querySelectorAll('#arts details.art');
+  let vus = 0;
+  boites.forEach(det => {
+    const a = det.dataset.num ? articleOfficiel(t, det.dataset.num) : null;
+    const texte = a ? contenuArticle(a) : t.annexes.find(x => x.numero === det.dataset.annexe).texte.toLowerCase();
+    const ok = !q || (/^\d+$/.test(q) ? det.dataset.num === q : texte.includes(q));
+    det.hidden = !ok; if (ok) vus++;
+  });
+  const compte = document.getElementById('compte');
+  if (compte) compte.textContent = q ? `${vus} sur ${boites.length}` : '';
+}
+
+function voir(v) {
+  if (v === vue) return;
+  if (v === 'textes') scrollCarte = window.scrollY;
+  vue = v;
+  document.getElementById('vue-carte').hidden = v !== 'carte';
+  document.getElementById('vue-textes').hidden = v !== 'textes';
+  document.getElementById('v-carte').setAttribute('aria-selected', v === 'carte');
+  document.getElementById('v-textes').setAttribute('aria-selected', v === 'textes');
+  if (v === 'textes') { renderTextes(); window.scrollTo(0, 0); }
+  else { render(); window.scrollTo(0, scrollCarte); }
+}
+function surligner(el) {
+  document.querySelectorAll('.vise').forEach(x => x.classList.remove('vise'));
+  el.classList.add('vise');
+  el.scrollIntoView({ block: 'start' });
+}
+// Depuis une carte de la carte de conformité : le point expliqué en clair, dans son onglet
+function ouvrirPoint(cle) {
+  const [t] = cle.split(':');
+  if (!TEXTE[t]) return;
+  texteCle = t; affichage = 'clair'; filtre = '';
+  if (vue !== 'textes') voir('textes'); else renderTextes();
+  const el = document.getElementById('pt-' + cle.replace(':', '-'));
+  if (el) surligner(el);
+}
+// Depuis un point en clair : le même article dans le texte officiel complet, déplié
+function ouvrirOfficiel(cle) {
+  const [t, n] = cle.split(':');
+  texteCle = t; affichage = 'officiel'; filtre = '';
+  if (vue !== 'textes') voir('textes'); else renderTextes();
+  const det = document.getElementById(`off-${t}-${n}`);
+  if (det) { remplirArticle(det); det.open = true; surligner(det); }
 }
 
 function openFiche(id) {
@@ -444,14 +624,8 @@ function openFiche(id) {
     <p class="srcline">Fiche : ${esc(f.chemin)}</p>`);
 }
 
-function select(id, keepScroll) {
-  selected = id; render();
-  if (keepScroll) return;
-  const panel = document.getElementById('panel');
-  if (panel.getBoundingClientRect().top > window.innerHeight * .6) {
-    panel.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-  }
-}
+// Choisir un composant met à jour la fiche du dessous, sans faire défiler la page : on reste où l'on est
+function select(id) { selected = id; render(); }
 function renderParcoursBar() {
   const bar = document.getElementById('parcours-bar');
   if (!PARCOURS.length) { bar.hidden = true; return; }
@@ -507,15 +681,39 @@ function setMode(m) {
 
 drawer.addEventListener('click', e => {
   if (e.target.closest('.close')) return closeDrawer();
-  const art = e.target.closest('[data-art]'); if (art) return openArticle(art.dataset.art);
-  const mod = e.target.closest('[data-mod]'); if (mod) { closeDrawer(); select(mod.dataset.mod); }
+  const pt = e.target.closest('[data-point]'); if (pt) { closeDrawer(); ouvrirPoint(pt.dataset.point); }
 });
 scrim.addEventListener('click', closeDrawer);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !drawer.hidden) closeDrawer(); });
 document.getElementById('panel').addEventListener('click', e => {
-  const art = e.target.closest('[data-art]'); if (art) return openArticle(art.dataset.art);
+  const pt = e.target.closest('[data-point]'); if (pt) return ouvrirPoint(pt.dataset.point);
   const fi = e.target.closest('[data-fiche]'); if (fi) openFiche(fi.dataset.fiche);
 });
+document.getElementById('v-carte').addEventListener('click', () => voir('carte'));
+document.getElementById('v-textes').addEventListener('click', () => voir('textes'));
+document.getElementById('retour').addEventListener('click', () => voir('carte'));
+document.getElementById('onglets').addEventListener('click', e => {
+  const b = e.target.closest('[data-texte]'); if (!b) return;
+  texteCle = b.dataset.texte; filtre = ''; renderTextes();
+});
+const feuille = document.getElementById('t-feuille');
+feuille.addEventListener('click', e => {
+  const af = e.target.closest('[data-affichage]'); if (af) { affichage = af.dataset.affichage; filtre = ''; return renderTextes(); }
+  const pt = e.target.closest('[data-point]'); if (pt) { e.preventDefault(); return ouvrirPoint(pt.dataset.point); }
+  const al = e.target.closest('[data-aller]'); if (al) return surligner(document.getElementById('pt-' + al.dataset.aller.replace(':', '-')));
+  const dp = e.target.closest('[data-deplier]');
+  if (dp) {
+    const cle = dp.dataset.deplier;
+    ouverts.has(cle) ? ouverts.delete(cle) : ouverts.add(cle);
+    const t = TEXTE[texteCle], el = document.getElementById('pt-' + cle.replace(':', '-'));
+    el.outerHTML = pointHtml(t, t.points.find(p => p.cle === cle));
+    return;
+  }
+  const of = e.target.closest('[data-officiel]'); if (of) return ouvrirOfficiel(of.dataset.officiel);
+  const mod = e.target.closest('[data-mod]'); if (mod) { selected = mod.dataset.mod; voir('carte'); }
+});
+feuille.addEventListener('toggle', e => { if (e.target.matches('details.art') && e.target.open) remplirArticle(e.target); }, true);
+feuille.addEventListener('input', e => { if (e.target.id === 'filtre') { filtre = e.target.value; appliquerFiltre(); } });
 svg.addEventListener('click', e => {
   const et = e.target.closest('[data-etape]'); if (et) return choisirEtape(+et.dataset.etape);
   const g = e.target.closest('.node'); if (g) select(g.dataset.id);
@@ -536,7 +734,7 @@ document.getElementById('m-distant').addEventListener('click', () => setMode('di
 const v = D.verification, verif = document.getElementById('verif');
 if (v) verif.textContent = `preuves vérifiées le ${v.date.slice(0, 16).replace('T', ' à ')} UTC · commit ${v.commit || '?'}${v.branche ? ' · ' + v.branche : ''}`;
 else { verif.textContent = 'preuves jamais vérifiées : lancer python -m dossier.verifier'; verif.classList.add('jamais'); }
-document.getElementById('pied').textContent = `Textes officiels : ${Object.values(D.textes).map(t => `${t.cite} (${t.version}, récupéré le ${t.recupere_le})`).join(' ; ')}. Les explications « en clair » ne sont pas un avis juridique.`;
+document.getElementById('pied').textContent = `Textes officiels : ${Object.values(D.textes).map(t => `${t.cite} (${t.version}${t.recupere_le ? `, récupéré le ${t.recupere_le}` : ''})`).join(' ; ')}. Les explications « en clair » ne sont pas un avis juridique.`;
 render();
 </script>
 </body>
