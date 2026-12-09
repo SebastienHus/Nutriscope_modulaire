@@ -407,3 +407,45 @@ montre = "aucun lien a-c"
 """, encoding="utf-8")
     with pytest.raises(ValueError, match="étape 2 : aucun lien a – c"):
         charger_parcours(carte)
+
+
+# --- Le plan du projet ---------------------------------------------------------------------------
+
+from dossier import projet as plan  # noqa: E402  (« projet » est déjà une fixture)
+
+T = lambda id, duree, apres=(), qui="a": {"id": id, "duree": duree, "apres": list(apres), "qui": qui}  # noqa: E731
+
+
+def test_critical_path_and_slack():
+    # a(2) → c(3) et b(1) → c : b a une marge de 1, a et c sont critiques
+    cpm = plan.chemin_critique([T("a", 2), T("b", 1), T("c", 3, ["a", "b"])])
+    assert cpm["duree"] == 5 and cpm["critiques"] == ["a", "c"]
+    assert cpm["dates"]["b"] == {"plus_tot": 0, "plus_tard": 1, "marge": 1, "critique": False}
+
+
+def test_alone_everything_is_in_a_row_and_a_team_task_waits_for_everyone():
+    taches = [T("x", 2, qui="a"), T("y", 3, qui="b"), T("z", 1, ["x"], qui="equipe")]
+    marges = {i: d["marge"] for i, d in plan.chemin_critique(taches)["dates"].items()}
+    assert max(p["fin"] for p in plan.planning(taches, [plan.SEUL], marges)) == 6
+    equipe = {p["id"]: p for p in plan.planning(taches, ["a", "b"], marges)}
+    assert equipe["x"]["debut"] == equipe["y"]["debut"] == 0
+    assert equipe["z"]["debut"] == 3   # z ne dépend que de x, mais occupe aussi b, pris par y jusqu'à 3
+
+
+def test_a_dependency_loop_is_refused():
+    with pytest.raises(ValueError, match="boucle"):
+        plan.ordre_topologique([T("a", 1, ["b"]), T("b", 1, ["a"])])
+
+
+def test_the_real_plan():
+    p = plan.page()
+    seul, equipe = (s["duree"] for s in p["scenarios"])
+    # Seul : la somme des tâches. En équipe : plus court, jamais sous le chemin critique.
+    assert seul == sum(t["duree"] for t in p["taches"])
+    assert p["duree_minimale"] <= equipe < seul
+    # Le cadrage et la livraison restent à la suite, quelle que soit l'équipe
+    assert {"besoin", "perimetre", "contrats", "integration", "recette"} <= set(p["chemin_critique"])
+
+
+def test_project_route(client):
+    assert client.get("/projet").json()["scenarios"][1]["id"] == "equipe"

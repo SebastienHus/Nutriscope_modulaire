@@ -20,6 +20,7 @@ Framework : fastapi · santé : /health · erreurs natives : json
 | GET | `/health` | `/api/dossier/health` |
 | GET | `/carte` | `/api/dossier/carte` |
 | GET | `/conformite` | `/api/dossier/conformite` |
+| GET | `/projet` | `/api/dossier/projet` |
 | GET | `/regles` | `/api/dossier/regles` |
 | GET | `/textes/{texte}/articles/{numero}` | `/api/dossier/textes/{texte}/articles/{numero}` |
 | GET | `/fiches/{identifiant}` | `/api/dossier/fiches/{identifiant}` |

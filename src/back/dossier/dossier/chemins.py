@@ -13,6 +13,7 @@ CLAIR = SOURCES / "clair"            # écrit par nous : l'explication en langag
 REGLES = MODULE / "regles.toml"
 CARTE = MODULE / "carte.toml"        # l'architecture dessinée, et les composants qui ne sont pas des modules
 GABARIT = MODULE / "dossier" / "carte.html"
+PROJET = MODULE / "projet.toml"      # le plan du projet : tâches, durées, dépendances (page « Gestion de projet »)
 
 # Le rapport de la dernière vérification des preuves (tests, sondes, fraîcheur) : jamais dans git
 RAPPORT = Path(os.getenv("DOSSIER_RAPPORT", MODULE / ".verification" / "rapport.json"))

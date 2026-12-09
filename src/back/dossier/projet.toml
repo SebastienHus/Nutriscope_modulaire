@@ -1,0 +1,222 @@
+# Le plan du projet, pour la page « Gestion de projet » : réseau PERT, Gantt et Kanban.
+#
+# Une mise en situation : les mêmes tâches, faites par une personne seule, puis par une équipe.
+# Les tâches sont les modules réels du projet ; les durées sont des ESTIMATIONS en jours de travail,
+# à ajuster. Le calcul (chemin critique, plannings) est dans dossier/projet.py : rien n'est écrit en dur
+# ici à part les tâches.
+#
+# tache.apres : ce qui doit être FINI avant de commencer (dépendance fin → début).
+# tache.qui   : le rôle qui la fait dans le scénario équipe ; "equipe" = tout le monde en même temps
+#               (atelier, revue : personne ne peut avancer à côté).
+# tache.contrat = true : la tâche qui fixe les formats d'échange ; c'est elle qui permet de travailler
+#               en parallèle avec des données bidon au bon format.
+
+titre = "NutriScope : du cadrage à la soutenance"
+
+[[lot]]
+id = "cadrage"
+nom = "Cadrage"
+[[lot]]
+id = "donnees"
+nom = "Données"
+[[lot]]
+id = "ml"
+nom = "Apprentissage automatique"
+[[lot]]
+id = "ia"
+nom = "Assistants et IA générative"
+[[lot]]
+id = "app"
+nom = "Application"
+[[lot]]
+id = "livraison"
+nom = "Intégration et livraison"
+
+[[role]]
+id = "data"
+nom = "Ingénieur·e données"
+[[role]]
+id = "ml"
+nom = "Data scientist"
+[[role]]
+id = "ia"
+nom = "Développeur·se IA générative"
+[[role]]
+id = "dev"
+nom = "Développeur·se application"
+
+# --- Cadrage : à la suite, quelle que soit la taille de l'équipe ------------------------------
+
+[[tache]]
+id = "besoin"
+titre = "Besoin et parties prenantes"
+lot = "cadrage"
+duree = 3
+qui = "equipe"
+apres = []
+
+[[tache]]
+id = "perimetre"
+titre = "Périmètre MVP et backlog"
+lot = "cadrage"
+duree = 3
+qui = "equipe"
+apres = ["besoin"]
+
+[[tache]]
+id = "contrats"
+titre = "Architecture et contrats d'échange"
+lot = "cadrage"
+duree = 4
+qui = "equipe"
+contrat = true
+apres = ["perimetre"]
+
+# --- Données ----------------------------------------------------------------------------------
+
+[[tache]]
+id = "donnees"
+titre = "Pipeline de nettoyage et base"
+lot = "donnees"
+module = "donnees"
+duree = 10
+qui = "data"
+apres = ["contrats"]
+
+[[tache]]
+id = "analyse"
+titre = "Analyse exploratoire"
+lot = "donnees"
+module = "analyse"
+duree = 5
+qui = "data"
+apres = ["donnees"]
+
+[[tache]]
+id = "gel"
+titre = "Gel du découpage entraînement / test"
+lot = "donnees"
+duree = 1
+qui = "data"
+apres = ["analyse"]
+
+# --- Apprentissage automatique : le code avance avec des données bidon ------------------------
+
+[[tache]]
+id = "score"
+titre = "Modèle Nutri-Score"
+lot = "ml"
+module = "score"
+duree = 8
+qui = "ml"
+apres = ["contrats"]
+
+[[tache]]
+id = "substitution"
+titre = "Segmentation et substitution"
+lot = "ml"
+module = "substitution"
+duree = 8
+qui = "ml"
+apres = ["contrats"]
+
+[[tache]]
+id = "image"
+titre = "Classifieur d'images"
+lot = "ml"
+module = "image"
+duree = 7
+qui = "ml"
+apres = ["contrats"]
+
+[[tache]]
+id = "entrainement"
+titre = "Entraînement final sur les vraies données"
+lot = "ml"
+duree = 4
+qui = "ml"
+apres = ["score", "substitution", "image", "gel"]
+
+# --- Assistants et IA générative --------------------------------------------------------------
+
+[[tache]]
+id = "chat"
+titre = "Assistant et garde-fous"
+lot = "ia"
+module = "chat"
+duree = 8
+qui = "ia"
+apres = ["contrats"]
+
+[[tache]]
+id = "rag"
+titre = "RAG : corpus, index, réponses sourcées"
+lot = "ia"
+module = "rag"
+duree = 8
+qui = "ia"
+apres = ["contrats"]
+
+[[tache]]
+id = "scanner"
+titre = "Scanner d'étiquettes"
+lot = "ia"
+module = "scanner"
+duree = 5
+qui = "ia"
+apres = ["contrats"]
+
+# --- Application ------------------------------------------------------------------------------
+
+[[tache]]
+id = "gateway"
+titre = "Routeur"
+lot = "app"
+module = "gateway"
+duree = 4
+qui = "dev"
+apres = ["contrats"]
+
+[[tache]]
+id = "produits"
+titre = "API produits"
+lot = "app"
+module = "produits"
+duree = 6
+qui = "dev"
+apres = ["contrats"]
+
+[[tache]]
+id = "front"
+titre = "Front Streamlit"
+lot = "app"
+duree = 6
+qui = "dev"
+apres = ["gateway"]
+
+# --- Intégration et livraison : à la suite, de nouveau -----------------------------------------
+
+[[tache]]
+id = "integration"
+titre = "Intégration de bout en bout et Docker"
+lot = "livraison"
+duree = 5
+qui = "equipe"
+apres = ["entrainement", "chat", "rag", "scanner", "produits", "front"]
+
+[[tache]]
+id = "conformite"
+titre = "Dossier de conformité"
+lot = "livraison"
+module = "dossier"
+duree = 4
+qui = "dev"
+apres = ["integration"]
+
+[[tache]]
+id = "recette"
+titre = "Recette et soutenance"
+lot = "livraison"
+duree = 3
+qui = "equipe"
+apres = ["conformite"]

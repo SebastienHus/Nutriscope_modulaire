@@ -15,7 +15,8 @@ désactivée par défaut.
 | `sources/clair/<texte>/art-NNN.md` | nous | Un point du référentiel en langage courant : « En une phrase », « En clair », « Pour NutriScope ». Statut `a_relire` ou `relu`. Un test exige une explication pour chaque article d'où vient une règle. |
 | `sources/clair/<texte>/presentation.md` | nous | Le texte présenté en quelques lignes : ce que c'est, à qui il s'applique, ce qu'il change pour nous. |
 | `regles.toml` | nous | Les règles : passages sources, faits qui les rendent applicables, preuve attendue. |
-| `carte.toml` | nous | Le schéma de l'architecture, et les faits des composants qui ne sont pas des modules. |
+| `carte.toml` | nous | Le schéma de l'architecture, les faits des composants qui ne sont pas des modules, et les parcours de l'utilisateur (`[[parcours]]` : par quels blocs passe chaque demande). |
+| `projet.toml` | nous | Le plan du projet : tâches, durées estimées, dépendances, rôles. `dossier/projet.py` en tire le chemin critique et deux plannings (seul, en équipe), servis par `GET /projet` à la page « Gestion de projet » du front. |
 | `src/back/<module>/conformite.toml` | nous | Les faits du module et ses constats (« à faire », « non respecté »). |
 | `src/back/<module>/docs/conformite/MES-*.md` | nous | Les fiches de mesure : la seule façon d'obtenir une coche verte. |
 | `.verification/rapport.json` | `python -m dossier.verifier` | Résultats des tests cités, fraîcheur des preuves, sondes. Jamais dans git. |

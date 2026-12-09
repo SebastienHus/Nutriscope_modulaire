@@ -9,6 +9,7 @@ Le dossier : textes officiels, règles de conformité et preuves, derrière le r
     GET  /fiches/{id}                     → une fiche de mesure et ses preuves vérifiées
     GET  /verification                    → la dernière vérification, et si une est en cours
     POST /verification                    → relance la vérification des preuves (si DOSSIER_VERIFICATION=1)
+    GET  /projet                          → le plan du projet : chemin critique, planning seul et en équipe
 
 Le service ne fait que lire des fichiers. Relancer la vérification exécute les tests cités : c'est
 réservé à la machine de développement (variable DOSSIER_VERIFICATION=1), jamais activé en Docker.
@@ -28,7 +29,7 @@ from typing import Annotated, Literal
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
 
-from . import chemins
+from . import chemins, projet
 from .conformite import Dossier, charger_rapport
 
 app = FastAPI(title="NutriScope — dossier", summary="Conformité RGPD et AI Act, textes officiels et preuves")
@@ -61,6 +62,11 @@ def carte(dossier: DossierDep) -> HTMLResponse:
 def conformite(dossier: DossierDep, mode: Literal["local", "distant"] = "local") -> dict:
     noeuds, liens, etats, expositions = dossier.etats(mode)
     return {"mode": mode, "etats": etats, "expositions": expositions}
+
+
+@app.get("/projet", summary="Le plan du projet : chemin critique et plannings (seul, en équipe)")
+def plan_du_projet() -> dict:
+    return projet.page()
 
 
 @app.get("/regles", summary="Le référentiel des règles")
