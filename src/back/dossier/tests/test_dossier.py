@@ -16,7 +16,7 @@ from fastapi.testclient import TestClient
 
 from dossier import chemins, textes
 from dossier.app import app, get_dossier, page_html
-from dossier.conformite import Dossier, charger_fiches, entete, etat_regle, markdown_simple, Fiche
+from dossier.conformite import Dossier, charger_fiches, charger_parcours, entete, etat_regle, markdown_simple, Fiche
 from dossier.verifier import ports_compose, regrouper, sonde_expose, sonde_secrets
 
 REGLES = tomllib.loads(chemins.REGLES.read_text(encoding="utf-8"))["regle"]
@@ -317,3 +317,42 @@ def test_the_real_page_is_built_from_the_real_project():
     assert "rgpd:9" in donnees["articles"] and donnees["articles"]["rgpd:9"]["clair"]
     html = page_html(donnees)
     assert "/*__DONNEES__*/" not in html
+
+
+# --- Les parcours de l'utilisateur --------------------------------------------------------------
+
+def test_real_journeys_follow_the_map():
+    parcours = {p["id"]: p for p in charger_parcours()}
+    assert {"question", "produit", "scanner"} <= set(parcours)
+    # La recherche de produit ne transporte rien sur la personne et ne passe par aucun modèle
+    assert all(e["donnees"] == "tech" and e["vers"] != "MODELE" for e in parcours["produit"]["etapes"])
+
+
+def test_journey_step_off_the_map_is_refused(tmp_path):
+    carte = tmp_path / "carte.toml"
+    carte.write_text("""
+[[noeud]]
+id = "a"
+[[noeud]]
+id = "b"
+[[noeud]]
+id = "c"
+[[lien]]
+de = "a"
+vers = "b"
+donnees = "tech"
+[[parcours]]
+id = "p"
+[[parcours.etape]]
+de = "b"
+vers = "a"
+donnees = "tech"
+montre = "retour sur le lien a-b : permis"
+[[parcours.etape]]
+de = "a"
+vers = "c"
+donnees = "tech"
+montre = "aucun lien a-c"
+""", encoding="utf-8")
+    with pytest.raises(ValueError, match="étape 2 : aucun lien a – c"):
+        charger_parcours(carte)

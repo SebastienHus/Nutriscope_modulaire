@@ -174,6 +174,31 @@ def charger_noeuds(carte: Path = chemins.CARTE, modules: Path = chemins.MODULES)
     return noeuds, donnees.get("lien", [])
 
 
+DONNEES_ETAPE = {"sante", "perso", "tech"}
+
+
+def charger_parcours(carte: Path = chemins.CARTE) -> list[dict]:
+    """Les parcours de l'utilisateur. Chaque étape doit suivre un lien de la carte (dans un sens ou dans
+    l'autre) : un parcours dessiné là où aucune donnée ne passe serait faux, et la page le montrerait."""
+    donnees = lire_toml(carte)
+    ids = {n["id"] for n in donnees["noeud"]} | {"MODELE"}
+    liens = {frozenset((l["de"], l["vers"])) for l in donnees.get("lien", [])}
+    parcours = []
+    for brut in donnees.get("parcours", []):
+        etapes = []
+        for numero, etape in enumerate(brut.get("etape", []), start=1):
+            ou = f"parcours {brut['id']}, étape {numero}"
+            if not {etape["de"], etape["vers"]} <= ids:
+                raise ValueError(f"{ou} : composant inconnu ({etape['de']} → {etape['vers']})")
+            if frozenset((etape["de"], etape["vers"])) not in liens:
+                raise ValueError(f"{ou} : aucun lien {etape['de']} – {etape['vers']} sur la carte")
+            if etape["donnees"] not in DONNEES_ETAPE:
+                raise ValueError(f"{ou} : donnees doit valoir {sorted(DONNEES_ETAPE)}")
+            etapes.append({"retour": False, **etape})
+        parcours.append({k: v for k, v in brut.items() if k != "etape"} | {"etapes": etapes})
+    return parcours
+
+
 def charger_rapport(chemin: Path = chemins.RAPPORT) -> dict | None:
     return json.loads(chemin.read_text(encoding="utf-8")) if chemin.exists() else None
 
@@ -356,6 +381,7 @@ class Dossier:
             "regles": self.regles,
             "noeuds": [{k: v for k, v in n.items() if k != "constats"} for n in noeuds],
             "liens": liens,
+            "parcours": charger_parcours(self.carte),
             "etats": {mode: par_mode[mode][2] for mode in MODES},
             "expositions": {mode: par_mode[mode][3] for mode in MODES},
             "articles": articles,

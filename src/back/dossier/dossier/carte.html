@@ -88,6 +88,30 @@ svg.map { display: block; width: 100%; min-width: 760px; height: auto; font-fami
   .mk circle.halo { animation: pulse 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
   @keyframes pulse { 50% { transform: scale(1.5); opacity: .05; } }
 }
+/* Parcours : le chemin d'une demande de l'utilisateur */
+.parcours-bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 0 4px; }
+.parcours-bar strong { font-size: 14px; }
+.parcours-bar .ex { font-size: 12.5px; color: var(--ink-3); }
+.rejouer { font: 600 13px var(--font-text); border: 1px solid var(--accent); color: var(--accent); background: var(--accent-soft); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+.pedge { fill: none; stroke-width: 4; stroke-linecap: round; cursor: pointer; }
+.pedge.sante { stroke: var(--sante); } .pedge.perso { stroke: var(--perso); } .pedge.tech { stroke: var(--ink-3); }
+.pedge.retour { stroke-dasharray: 7 6; }
+.pedge.actif { stroke-width: 6.5; }
+.pedge.passe { opacity: .35; }
+.badge { cursor: pointer; }
+.badge rect { fill: var(--ink-3); stroke: var(--paper); stroke-width: 2; }
+.badge.sante rect { fill: var(--sante); } .badge.perso rect { fill: var(--perso); }
+.badge.actif rect { stroke: var(--accent); stroke-width: 3.5; }
+.badge text { font: 700 11px var(--font-mono); fill: #fff; }
+.voyageur { fill: var(--accent); stroke: var(--paper); stroke-width: 3; }
+ol.etapes { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+ol.etapes li { display: grid; grid-template-columns: 28px 1fr; gap: 2px 10px; align-items: start; padding: 8px 10px; border-radius: 8px; background: var(--zone); border: 1px solid transparent; cursor: pointer; }
+ol.etapes li.actif { border-color: var(--accent); background: var(--accent-soft); }
+ol.etapes .no { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 700 12px var(--font-mono); color: #fff; background: var(--ink-3); }
+ol.etapes .no.sante { background: var(--sante); } ol.etapes .no.perso { background: var(--perso); }
+ol.etapes .qui { font-weight: 600; font-size: 14px; }
+ol.etapes .qui .ret { font: 600 10.5px var(--font-mono); color: var(--ink-3); margin-left: 6px; letter-spacing: .04em; }
+ol.etapes .quoi { grid-column: 2; font-size: 13.5px; color: var(--ink-2); }
 .panel { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: grid; gap: 18px; scroll-margin-top: 12px; }
 .head { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: start; justify-content: space-between; }
 .panel-top { display: grid; gap: 4px; max-width: 60ch; }
@@ -193,6 +217,7 @@ footer { font-size: 12.5px; color: var(--ink-3); }
   </header>
   <div class="expos" id="expos" aria-live="polite"></div>
   <section class="board" aria-label="Schéma de l'architecture">
+    <div class="parcours-bar" id="parcours-bar"></div>
     <div class="scroll"><svg class="map" id="map" viewBox="0 0 1000 640" role="img" aria-label="Architecture NutriScope"></svg></div>
     <div class="legend">
       <span><b style="border-color:var(--sante)"></b>texte libre, données de santé possibles</span>
@@ -201,6 +226,7 @@ footer { font-size: 12.5px; color: var(--ink-3); }
       <span><b style="border-color:var(--tech);border-top-style:dotted"></b>données publiques entrantes</span>
       <span><i></i>système d'IA (AI Act)</span>
     </div>
+    <ol class="etapes" id="etapes" aria-live="polite" hidden></ol>
   </section>
   <section class="panel" id="panel" aria-live="polite"><div id="fiche"></div></section>
   <div id="scrim" class="scrim" hidden></div>
@@ -244,18 +270,32 @@ function marker(x, y, cls, txt, title) {
   return `<g class="mk ${cls}"><title>${esc(title)}</title><circle class="halo" cx="${x}" cy="${y}" r="13"/><circle class="dot" cx="${x}" cy="${y}" r="8"/><text x="${x}" y="${y + 3.5}" text-anchor="middle">${txt}</text></g>`;
 }
 
+// ---- Parcours : le chemin d'une demande de l'utilisateur (carte.toml, [[parcours]]) ----
+const PARCOURS = D.parcours || [];
+let parcoursId = null, etapeActive = null, joue = false, jeton = 0;
+const resoudre = id => id === 'MODELE' ? modeleId() : id;
+function etapesActives() {
+  const p = PARCOURS.find(x => x.id === parcoursId);
+  return p ? p.etapes.map(e => ({ ...e, de: resoudre(e.de), vers: resoudre(e.vers) })) : null;
+}
+
 function draw() {
   const liens = D.liens.map(l => ({ ...l, vers: l.vers === 'MODELE' ? modeleId() : l.vers })).filter(l => PAR_ID[l.de] && PAR_ID[l.vers]);
-  const related = new Set([selected]);
-  liens.forEach(l => { if (l.de === selected) related.add(l.vers); if (l.vers === selected) related.add(l.de); });
+  const P = etapesActives();
+  const related = new Set(P ? P.flatMap(e => [e.de, e.vers]) : [selected]);
+  if (!P) liens.forEach(l => { if (l.de === selected) related.add(l.vers); if (l.vers === selected) related.add(l.de); });
   let h = `<g class="zone"><rect x="140" y="14" width="660" height="612" rx="14"/><text x="156" y="34">LA MACHINE · RÉSEAU DOCKER</text></g>
     <g class="zone"><rect x="818" y="14" width="172" height="612" rx="14"/><text x="832" y="34">HORS DE LA MACHINE</text></g>
     <text class="band" x="160" y="512">HORS LIGNE : JOBS ET BIBLIOTHÈQUES</text>`;
-  liens.forEach((l, i) => { h += `<path id="e${i}" class="edge ${l.donnees}${l.de === selected || l.vers === selected ? '' : ' dim'}" d="${pathFor(PAR_ID[l.de], PAR_ID[l.vers])}"/>`; });
+  liens.forEach((l, i) => { h += `<path id="e${i}" class="edge ${l.donnees}${!P && (l.de === selected || l.vers === selected) ? '' : ' dim'}" d="${pathFor(PAR_ID[l.de], PAR_ID[l.vers])}"/>`; });
+  (P || []).forEach((e, i) => {
+    const etat = i === etapeActive ? ' actif' : etapeActive !== null && i < etapeActive ? ' passe' : '';
+    h += `<path id="p${i}" data-etape="${i}" class="pedge ${e.donnees}${e.retour ? ' retour' : ''}${etat}" d="${pathFor(PAR_ID[e.de], PAR_ID[e.vers])}"><title>${i + 1}. ${esc(e.montre)}</title></path>`;
+  });
   NOEUDS.forEach(n => {
     const [x, y, w, hh] = n.position;
     const off = n.modele && n.modele !== mode;
-    const cls = ['node', n.genre === 'externe' ? 'ext' : '', n.genre === 'job' ? 'job' : '', n.id === selected ? 'sel' : '', (!related.has(n.id) || off) ? 'dim' : ''].join(' ');
+    const cls = ['node', n.genre === 'externe' ? 'ext' : '', n.genre === 'job' ? 'job' : '', n.id === selected && related.has(n.id) ? 'sel' : '', (!related.has(n.id) || off) ? 'dim' : ''].join(' ');
     const ko = etats(n.id).filter(e => e.etat === 'ko').length;
     h += `<g class="${cls}" data-id="${esc(n.id)}" tabindex="0" role="button" aria-label="${esc(n.nom)}${ko ? `, ${ko} à corriger` : ''}">
       <rect class="box" x="${x}" y="${y}" width="${w}" height="${hh}" rx="8"/>
@@ -267,6 +307,17 @@ function draw() {
   });
   svg.innerHTML = h;
   let m = '';
+  if (P) {
+    // Un numéro par paire de composants : l'aller et le retour sur le même lien partagent leur pastille (« 2 · 8 »)
+    const groupes = new Map();
+    P.forEach((e, i) => { const k = [e.de, e.vers].sort().join('|'); groupes.set(k, [...(groupes.get(k) || []), i]); });
+    for (const nums of groupes.values()) {
+      const p = svg.querySelector('#p' + nums[0]), pt = p.getPointAtLength(p.getTotalLength() / 2);
+      const txt = nums.map(n => n + 1).join(' · '), w = 12 + txt.length * 7, actif = nums.includes(etapeActive);
+      const types = nums.map(n => P[n].donnees), type = ['sante', 'perso', 'tech'].find(t => types.includes(t));   // le plus sensible
+      m += `<g class="badge ${type}${actif ? ' actif' : ''}" data-etape="${actif ? etapeActive : nums[0]}"><rect x="${pt.x - w / 2}" y="${pt.y - 10}" width="${w}" height="20" rx="10"/><text x="${pt.x}" y="${pt.y + 4}" text-anchor="middle">${txt}</text></g>`;
+    }
+  }
   D.expositions[mode].forEach(e => {
     if (e.genre === 'sortie') {
       const i = liens.findIndex(l => l.de === e.noeud && PAR_ID[l.vers].modele);
@@ -401,7 +452,52 @@ function select(id, keepScroll) {
     panel.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   }
 }
-function render() { draw(); renderPanel(); renderExpos(); }
+function renderParcoursBar() {
+  const bar = document.getElementById('parcours-bar');
+  if (!PARCOURS.length) { bar.hidden = true; return; }
+  const p = PARCOURS.find(x => x.id === parcoursId);
+  bar.innerHTML = `<strong>Suivre une demande</strong><div class="seg" role="group" aria-label="Parcours de l'utilisateur">
+    <button data-parcours="" aria-pressed="${!p}">Aucune</button>${PARCOURS.map(x => `<button data-parcours="${esc(x.id)}" aria-pressed="${x.id === parcoursId}">${esc(x.titre)}</button>`).join('')}</div>
+    ${p ? `<button class="rejouer" data-rejouer>${joue ? '■ Arrêter' : '▶ Rejouer le trajet'}</button><span class="ex">Exemple : ${esc(p.exemple)} · page « ${esc(p.page)} »</span>` : ''}`;
+}
+function renderEtapes() {
+  const ol = document.getElementById('etapes'), P = etapesActives();
+  ol.hidden = !P;
+  ol.innerHTML = (P || []).map((e, i) => `<li data-etape="${i}" tabindex="0" class="${i === etapeActive ? 'actif' : ''}"><span class="no ${e.donnees}">${i + 1}</span>
+    <span class="qui">${esc(PAR_ID[e.de].nom)} → ${esc(PAR_ID[e.vers].nom)}${e.retour ? '<span class="ret">RETOUR</span>' : ''}</span><span class="quoi">${esc(e.montre)}</span></li>`).join('');
+}
+function renderParcours() { draw(); renderParcoursBar(); renderEtapes(); }
+function arreter() { jeton++; joue = false; }
+function choisirEtape(i) { arreter(); etapeActive = etapeActive === i ? null : i; renderParcours(); }
+
+// Le trajet rejoué : un point suit chaque étape ; sans animation (réglage du système), les étapes s'allument une à une
+const attendre = ms => new Promise(r => setTimeout(r, ms));
+function voyager(chemin, duree, moi) {
+  return new Promise(fin => {
+    const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    c.setAttribute('r', 7); c.setAttribute('class', 'voyageur'); svg.appendChild(c);
+    const L = chemin.getTotalLength(), t0 = performance.now();
+    const pas = t => {
+      const k = Math.min(1, (t - t0) / duree), pt = chemin.getPointAtLength(L * k);
+      c.setAttribute('cx', pt.x); c.setAttribute('cy', pt.y);
+      if (k < 1 && moi === jeton) requestAnimationFrame(pas); else { c.remove(); fin(); }
+    };
+    requestAnimationFrame(pas);
+  });
+}
+async function rejouer() {
+  const moi = ++jeton, P = etapesActives();
+  joue = true;
+  for (let i = 0; i < P.length && moi === jeton; i++) {
+    etapeActive = i; renderParcours();
+    const chemin = svg.querySelector('#p' + i);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) await attendre(1600);
+    else { await voyager(chemin, 1000, moi); await attendre(900); }
+  }
+  if (moi === jeton) { joue = false; renderParcoursBar(); }
+}
+
+function render() { draw(); renderPanel(); renderExpos(); renderParcoursBar(); renderEtapes(); }
 function setMode(m) {
   mode = m;
   document.getElementById('m-local').setAttribute('aria-pressed', m === 'local');
@@ -420,7 +516,18 @@ document.getElementById('panel').addEventListener('click', e => {
   const art = e.target.closest('[data-art]'); if (art) return openArticle(art.dataset.art);
   const fi = e.target.closest('[data-fiche]'); if (fi) openFiche(fi.dataset.fiche);
 });
-svg.addEventListener('click', e => { const g = e.target.closest('.node'); if (g) select(g.dataset.id); });
+svg.addEventListener('click', e => {
+  const et = e.target.closest('[data-etape]'); if (et) return choisirEtape(+et.dataset.etape);
+  const g = e.target.closest('.node'); if (g) select(g.dataset.id);
+});
+document.getElementById('parcours-bar').addEventListener('click', e => {
+  if (e.target.closest('[data-rejouer]')) { if (joue) { arreter(); renderParcoursBar(); } else rejouer(); return; }
+  const b = e.target.closest('[data-parcours]'); if (!b) return;
+  arreter(); parcoursId = b.dataset.parcours || null; etapeActive = null; renderParcours();
+});
+const etapes = document.getElementById('etapes');
+etapes.addEventListener('click', e => { const li = e.target.closest('[data-etape]'); if (li) choisirEtape(+li.dataset.etape); });
+etapes.addEventListener('keydown', e => { const li = e.target.closest('[data-etape]'); if (li && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); choisirEtape(+li.dataset.etape); } });
 svg.addEventListener('keydown', e => { const g = e.target.closest('.node'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); select(g.dataset.id); } });
 document.getElementById('expos').addEventListener('click', e => { const b = e.target.closest('.expo'); if (b) select(b.dataset.id); });
 document.getElementById('m-local').addEventListener('click', () => setMode('local'));

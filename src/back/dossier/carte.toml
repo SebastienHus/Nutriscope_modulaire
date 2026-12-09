@@ -258,3 +258,187 @@ donnees = "entrant"
 de = "sites"
 vers = "rag"
 donnees = "entrant"
+
+# --- Les parcours : le chemin d'une demande de l'utilisateur à travers le schéma -------------------
+#
+# Un parcours par action que l'application propose vraiment (une page du front). Chaque étape suit un
+# lien de la carte, dans un sens ou dans l'autre (retour = true : la réponse qui revient).
+# donnees : ce qui passe à CETTE étape (sante | perso | tech), pas le type le plus sensible du lien.
+# montre : ce que devient la demande à cette étape. Exemples écrits à la main : aucune vraie donnée.
+
+[[parcours]]
+id = "question"
+titre = "Poser une question à l'assistant"
+page = "Accueil"
+exemple = "« Le Nutella, c'est un bon goûter pour mon fils ? »"
+
+[[parcours.etape]]
+de = "utilisateur"
+vers = "front"
+donnees = "sante"
+montre = "La question, tapée en texte libre : elle peut parler de santé, même sans qu'on le demande."
+
+[[parcours.etape]]
+de = "front"
+vers = "gateway"
+donnees = "sante"
+montre = "POST /api/chat/api/chat {\"question\": \"…\"}. Le fil de la conversation reste à l'écran : il n'est pas renvoyé."
+
+[[parcours.etape]]
+de = "gateway"
+vers = "chat"
+donnees = "sante"
+montre = "Le routeur transmet. Avant tout modèle, le code refuse une question médicale (mots-clés) ou trop longue (500 caractères)."
+
+[[parcours.etape]]
+de = "chat"
+vers = "MODELE"
+donnees = "sante"
+montre = "Le prompt système et la question partent au modèle, avec un seul outil permis : chercher_produit."
+
+[[parcours.etape]]
+de = "chat"
+vers = "fichiers"
+donnees = "tech"
+montre = "Le modèle demande l'outil ; chat contrôle les arguments, puis DuckDB cherche « nutella » dans le Parquet. Seul le nom du produit sert à la recherche."
+
+[[parcours.etape]]
+de = "chat"
+vers = "MODELE"
+donnees = "sante"
+montre = "Les fiches trouvées repartent au modèle, qui rédige la réponse."
+
+[[parcours.etape]]
+de = "chat"
+vers = "gateway"
+retour = true
+donnees = "sante"
+montre = "Contrôle de sortie : chaque chiffre de la réponse doit venir d'une fiche, sinon un avertissement est ajouté. Retour {reponse, outils}."
+
+[[parcours.etape]]
+de = "gateway"
+vers = "front"
+retour = true
+donnees = "sante"
+montre = "La réponse et la liste des outils appelés (visible en mode dev)."
+
+[[parcours.etape]]
+de = "front"
+vers = "utilisateur"
+retour = true
+donnees = "sante"
+montre = "La bulle de l'assistant s'affiche sous la question."
+
+[[parcours]]
+id = "produit"
+titre = "Chercher un produit"
+page = "Chercher un produit"
+exemple = "« nutella », ou un code-barres"
+
+[[parcours.etape]]
+de = "utilisateur"
+vers = "front"
+donnees = "tech"
+montre = "Un nom de produit ou un code-barres : rien sur la personne."
+
+[[parcours.etape]]
+de = "front"
+vers = "gateway"
+donnees = "tech"
+montre = "GET /api/chat/api/produits?q=nutella"
+
+[[parcours.etape]]
+de = "gateway"
+vers = "chat"
+donnees = "tech"
+montre = "La recherche directe de chat, sans modèle de langage (environ 10 ms)."
+
+[[parcours.etape]]
+de = "chat"
+vers = "fichiers"
+donnees = "tech"
+montre = "DuckDB cherche dans le catalogue Parquet. Un seul résultat : il est choisi d'office."
+
+[[parcours.etape]]
+de = "gateway"
+vers = "produits"
+donnees = "tech"
+montre = "Le front demande la fiche du code trouvé : GET /api/produits/api/v1/products/{code}, puis /score et /substitutes?n=5."
+
+[[parcours.etape]]
+de = "produits"
+vers = "postgres"
+donnees = "tech"
+montre = "La fiche et le Nutri-Score expliqué sont lus dans PostgreSQL. Les substituts viennent du moteur de substitution, calculé en mémoire au démarrage depuis la même base."
+
+[[parcours.etape]]
+de = "produits"
+vers = "gateway"
+retour = true
+donnees = "tech"
+montre = "La fiche, le score expliqué et cinq alternatives."
+
+[[parcours.etape]]
+de = "gateway"
+vers = "front"
+retour = true
+donnees = "tech"
+montre = "Si produits ne répond pas (base arrêtée), le front garde la fiche de l'étape 4 : le parcours continue en mode réduit."
+
+[[parcours.etape]]
+de = "front"
+vers = "utilisateur"
+retour = true
+donnees = "tech"
+montre = "La lettre du produit, la meilleure alternative mise en avant, puis le détail."
+
+[[parcours]]
+id = "scanner"
+titre = "Scanner une étiquette"
+page = "Scanner"
+exemple = "une photo du tableau nutritionnel d'un paquet de biscuits"
+
+[[parcours.etape]]
+de = "utilisateur"
+vers = "front"
+donnees = "perso"
+montre = "Une photo : elle peut montrer plus que l'étiquette (une main, un visage, une adresse)."
+
+[[parcours.etape]]
+de = "front"
+vers = "gateway"
+donnees = "perso"
+montre = "POST /api/scanner/etiquettes, la photo en multipart (champ « image »)."
+
+[[parcours.etape]]
+de = "gateway"
+vers = "scanner"
+donnees = "perso"
+montre = "Le scanner vérifie le format (JPEG, PNG ou WebP) et met la photo en base64."
+
+[[parcours.etape]]
+de = "scanner"
+vers = "MODELE"
+donnees = "perso"
+montre = "La photo part au modèle de vision avec la consigne de lecture. En mode distant, elle sort de la machine."
+
+[[parcours.etape]]
+de = "scanner"
+vers = "gateway"
+retour = true
+donnees = "tech"
+montre = "Le texte du modèle est converti en nutriments, au format du contrat. La photo n'est pas gardée."
+
+[[parcours.etape]]
+de = "gateway"
+vers = "front"
+retour = true
+donnees = "tech"
+montre = "Les nutriments lus, et ce qui n'a pas pu l'être."
+
+[[parcours.etape]]
+de = "front"
+vers = "utilisateur"
+retour = true
+donnees = "tech"
+montre = "Les valeurs lues, à vérifier par l'utilisateur."
