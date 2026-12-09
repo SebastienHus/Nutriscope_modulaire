@@ -29,6 +29,8 @@ Autre routeur : `GATEWAY_URL=http://autre-hote:8100`. Sous Docker : `GATEWAY_URL
 | `views/accueil.py` | **Accueil** (schéma ordinateur), une fonction par zone : `vignettes()` (une par mode) et `conversation()` (assistant `chat`, `POST /api/chat/api/chat`) |
 | `views/produit.py` | **Chercher un produit** (fiche du schéma) : nom ou code-barres (`GET /api/chat/api/produits`) → LETTRE \| ALTERNATIVE, puis compléments |
 | `views/scanner.py` | **Lire une étiquette** : `POST /api/scanner/etiquettes` |
+| `views/conformite.py` | **Conformité** : la carte du module `dossier` (`GET /api/dossier/carte`), affichée telle quelle |
+| `views/projet.py` | **Gestion de projet** : PERT (`st.graphviz_chart`), Gantt seul / en équipe (Altair) et Kanban au jour choisi, d'après `GET /api/dossier/projet` |
 | `.streamlit/config.toml` | le thème : vert `#2e7d32`, fond crème `#fffaf0`, vert clair `#e8f5e9` |
 | `.streamlit/secrets.toml` | les comptes de démo (ignoré par git ; modèle : `secrets.toml.example`) |
 
@@ -53,6 +55,7 @@ Le dossier s'appelle `views/` et pas `pages/` : `pages/` est réservé par Strea
 | NutriScope | les trois pages ci-dessus, l'assistant en premier |
 | À venir | `GET /api/modules` → chaque route `planned` d'un module devient une page |
 | Labo : comment ça marche | seulement si `GET /api/health` dit `"labo": "ok"` ; une page par chapitre de `GET /api/labo/chapitres` |
+| Dossier du projet | seulement si `GET /api/health` dit `"dossier": "ok"` : Conformité, puis Gestion de projet |
 
 ## Quel écran pour quelle réponse
 

@@ -12,7 +12,8 @@ Ce fichier ne dessine presque rien : il construit le menu, puis lance la page ch
 Le menu est CALCULÉ à chaque clic, d'après le back, jamais écrit en dur :
 - « NutriScope » : l'accueil (vignettes + assistant `chat`), le produit, l'étiquette ;
 - « À venir » : une page par route `planned` de GET /api/modules (écran « pas encore implémenté ») ;
-- « Labo » : seulement si GET /api/health dit "labo": "ok" (routeur lancé avec GATEWAY_PROFILS=demo).
+- « Labo » : seulement si GET /api/health dit "labo": "ok" (routeur lancé avec GATEWAY_PROFILS=demo) ;
+- « Dossier du projet » : la conformité et la gestion de projet, seulement si "dossier": "ok" (même profil demo).
 Chaque mode devient aussi une vignette de l'accueil (navigation.MODES).
 On arrête le labo, on recharge : la section et sa vignette disparaissent, le reste marche.
 
@@ -108,6 +109,15 @@ def menu(modules: dict, sante: dict) -> dict:
             sections["Labo : comment ça marche"] = chapitres
             modes.append(navigation.Mode(chapitres[0], "Labo : comment ça marche", "🧪",
                                          f"{len(chapitres)} chapitres : ce que les notebooks ont trouvé"))
+
+    if sante.get("modules", {}).get("dossier") == "ok":
+        conformite = st.Page("views/conformite.py", title="Conformité", icon="🛡️", url_path="conformite")
+        projet = st.Page("views/projet.py", title="Gestion de projet", icon="📅", url_path="gestion-projet")
+        sections["Dossier du projet"] = [conformite, projet]
+        modes.append(navigation.Mode(conformite, "Conformité", "🛡️",
+                                     "RGPD et AI Act : chaque module, ses règles, ses preuves"))
+        modes.append(navigation.Mode(projet, "Gestion de projet", "📅",
+                                     "PERT, Gantt et Kanban : le projet fait seul, puis en équipe"))
 
     navigation.MODES[:] = modes
     return sections
