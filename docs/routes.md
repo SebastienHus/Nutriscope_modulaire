@@ -2,6 +2,18 @@
 
 Généré par `python -m gateway.scan`. Ne pas modifier à la main.
 
+## cadrage
+
+Framework : fastapi · santé : /health · erreurs natives : json
+
+| Méthodes | Chemin dans le module | Adresse via le routeur |
+|---|---|---|
+| GET | `/health` | `/api/cadrage/health` |
+| GET | `/sommaire` | `/api/cadrage/sommaire` |
+| GET | `/sections/{section}/documents/{document}` | `/api/cadrage/sections/{section}/documents/{document}` |
+| GET | `/images/{nom}` | `/api/cadrage/images/{nom}` |
+| GET | `/fichiers/{nom}` | `/api/cadrage/fichiers/{nom}` |
+
 ## chat
 
 Framework : fastapi · santé : aucune (vivant s'il répond) · erreurs natives : json

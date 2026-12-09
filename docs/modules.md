@@ -14,6 +14,7 @@ je le referai moi-même à terme. Un module **mixte** contient les deux.
 | `produits` | collectif | oui | service | 4, 23 | API de l'équipe : fiche produit, Nutri-Score expliqué, substituts, et l'assistant de l'équipe | donnees, substitution, rag, assistant |
 | `score` | collectif | oui | bibliotheque | 14, 15 | Prédiction du Nutri-Score (classification) : préparation, plis, métriques | donnees |
 | `substitution` | collectif | oui | bibliotheque | 16 | Segmentation du catalogue et moteur de substitution | donnees |
+| `cadrage` | mixte | en partie | service | 2, 5, 6, 7, 8 | Le cadrage du projet : besoin, marché, spécification, pilotage et veille, lisibles dans le front (lecture de fichiers) | - |
 | `rag` | mixte | en partie | service | 19, 20 | Mon RAG : fiches, index Chroma, recherche sémantique et réponse sourcée ; emporte le RAG de l'équipe (nutriscope.rag, corpus, evaluation) | chat, donnees, produits |
 | `chat` | perso | non | service | 18 | Mon assistant : catalogue DuckDB, outil chercher_produit, garde-fous, page de chat et POST /api/chat | - |
 | `dossier` | perso | non | service |  | Le dossier de conformité : textes officiels découpés, règles par composant, fiches de mesure et preuves vérifiées | - |
