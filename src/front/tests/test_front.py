@@ -86,7 +86,8 @@ def test_mode_dev_invisible_sans_compte_admin(monkeypatch):
     assert ui.mode_dev()
 
 
-@pytest.mark.parametrize("page", ["views/accueil.py", "views/produit.py", "views/scanner.py", "views/conformite.py"])
+@pytest.mark.parametrize("page", ["views/accueil.py", "views/produit.py", "views/scanner.py", "views/conformite.py",
+                                  "views/projet.py"])
 def test_les_pages_s_affichent_sans_routeur(page, monkeypatch):
     from streamlit.testing.v1 import AppTest
     monkeypatch.setenv("GATEWAY_URL", "http://127.0.0.1:9")
