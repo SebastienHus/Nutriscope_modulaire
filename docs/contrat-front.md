@@ -45,6 +45,7 @@ Le routeur ne réécrit pas les routes : le chemin après `/api/<module>` est ce
 | Rayon d'une photo | `POST /api/image/predictions` | image | prévu (501) |
 | Segments du catalogue | `GET /api/substitution/segments` | substitution | prévu (501) |
 | Labo (vitrine des notebooks) | voir plus bas | labo | fait, profil `demo` |
+| Cadrage du projet (bloc 1) | voir plus bas | cadrage | fait, profil `demo` |
 | Assistant de l'équipe | `POST /api/produits/api/v1/assistant` | produits | à ne plus utiliser |
 
 La colonne « État » est une photo : la vérité est dans `GET /api/modules` (`planned`, `partial`).
@@ -75,6 +76,20 @@ Présent seulement quand le routeur est lancé avec `GATEWAY_PROFILS=demo` ; sin
 Chapitres : `scanner`, `rag` (7 étapes), `photo-rayon`, `eda`, `segmentation`, `prediction-nutriscore`.
 Les routes de l'assistant, du RAG et du scanner prennent **plusieurs secondes** (modèle de langage) :
 afficher un `st.spinner`, et un délai client d'au moins 120 s.
+
+## Le cadrage (src/back/cadrage/README.md)
+
+Même règle que le labo : profil `demo` seulement. Le menu « Cadrage du projet » s'affiche si
+`/api/health` dit `"cadrage": "ok"`, avec une page par section du sommaire.
+
+| Route | Rend |
+|---|---|
+| `GET /api/cadrage/sommaire` | `[{id, titre, icone, competence, tp, resume, documents: [{id, titre, origine, disponible}], fichiers: [{nom, titre, disponible}]}]` |
+| `GET /api/cadrage/sections/{section}/documents/{document}` | `{section, document, titre, origine, fichier, blocs: [{type: "texte", md} \| {type: "image", nom, legende}]}` |
+| `GET /api/cadrage/images/{nom}` | l'image (PNG ou JPEG) |
+| `GET /api/cadrage/fichiers/{nom}` | le fichier à télécharger (tableur, CSV, HTML) |
+
+`origine` d'un document : `collectif` (version finale de l'équipe) ou `perso` (brouillon récupéré).
 
 ## Erreurs : une seule forme, quel que soit le module
 

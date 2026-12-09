@@ -14,7 +14,7 @@ from __future__ import annotations
 import streamlit as st
 
 import ui
-from passerelle import appeler, labo_etape, labo_figure
+from passerelle import appeler, cadrage_document, cadrage_fichier, cadrage_image, labo_etape, labo_figure
 
 
 def formater(valeur, format_: str | None) -> str:
@@ -102,6 +102,51 @@ def page_chapitre(chapitre: dict):
                 st.markdown(s["texte_md"])
             st.json(s["brut"], expanded=False)
         ui.latence(r)
+
+    return page
+
+
+ORIGINES = {"perso": "brouillon de Sébastien, récupéré", "collectif": "version finale de l'équipe"}
+
+
+def page_cadrage(section: dict):
+    """Une page par section de GET /api/cadrage/sommaire : ses documents en onglets, ses fichiers à télécharger."""
+    def page() -> None:
+        st.title(f"{section.get('icone') or ''} {section['titre']}".strip())
+        details = [f"Compétence {section['competence']}"] if section.get("competence") else []
+        if section.get("tp"):
+            details.append("TP " + ", ".join(str(t) for t in section["tp"]))
+        if details:
+            st.caption(" · ".join(details))
+        if section.get("resume"):
+            st.write(section["resume"])
+
+        for f in section["fichiers"]:
+            contenu = cadrage_fichier(f["nom"]) if f["disponible"] else None
+            if contenu:
+                st.download_button(f"⬇️ {f['titre']}", contenu, file_name=f["nom"], key=f"cadrage-{f['nom']}")
+
+        documents = section["documents"]
+        if not documents:
+            return
+        for onglet, doc in zip(st.tabs([d["titre"] for d in documents]), documents):
+            with onglet:
+                if not doc["disponible"]:
+                    st.info("Pas encore écrit.")
+                    continue
+                r = cadrage_document(section["id"], doc["id"])
+                if not r.ok:
+                    ui.afficher_erreur(r)
+                    continue
+                if doc.get("origine") in ORIGINES:
+                    st.caption(f"Origine : {ORIGINES[doc['origine']]} · {r.donnees['fichier']}")
+                for bloc in r.donnees["blocs"]:
+                    if bloc["type"] == "image":
+                        image = cadrage_image(bloc["nom"])
+                        if image:
+                            st.image(image, caption=bloc.get("legende"))
+                    else:
+                        st.markdown(bloc["md"])
 
     return page
 

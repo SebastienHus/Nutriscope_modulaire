@@ -134,3 +134,26 @@ def labo_etape(chapitre: str, etape: str) -> Reponse:
 def labo_figure(chapitre: str, n: int) -> bytes | None:
     r = appeler("GET", f"/api/labo/figures/{chapitre}/{n}")
     return r.donnees if r.ok else None
+
+
+@st.cache_data(ttl=300, show_spinner=False)
+def cadrage_sommaire() -> list:
+    r = appeler("GET", "/api/cadrage/sommaire")
+    return r.donnees if r.ok else []
+
+
+@st.cache_data(ttl=300, show_spinner=False)
+def cadrage_document(section: str, document: str) -> Reponse:
+    return appeler("GET", f"/api/cadrage/sections/{section}/documents/{document}")
+
+
+@st.cache_data(ttl=300, show_spinner=False)
+def cadrage_image(nom: str) -> bytes | None:
+    r = appeler("GET", f"/api/cadrage/images/{nom}")
+    return r.donnees if r.ok else None
+
+
+@st.cache_data(ttl=300, show_spinner=False)
+def cadrage_fichier(nom: str) -> bytes | None:
+    r = appeler("GET", f"/api/cadrage/fichiers/{nom}")
+    return r.donnees if r.ok else None

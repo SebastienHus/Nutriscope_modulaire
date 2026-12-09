@@ -13,7 +13,8 @@ Le menu est CALCULÉ à chaque clic, d'après le back, jamais écrit en dur :
 - « NutriScope » : l'accueil (vignettes + assistant `chat`), le produit, l'étiquette ;
 - « À venir » : une page par route `planned` de GET /api/modules (écran « pas encore implémenté ») ;
 - « Labo » : seulement si GET /api/health dit "labo": "ok" (routeur lancé avec GATEWAY_PROFILS=demo) ;
-- « Dossier du projet » : la conformité et la gestion de projet, seulement si "dossier": "ok" (même profil demo).
+- « Dossier du projet » : la conformité et la gestion de projet, seulement si "dossier": "ok" (même profil demo) ;
+- « Cadrage du projet » : une page par section de GET /api/cadrage/sommaire, si "cadrage": "ok" (même profil).
 Chaque mode devient aussi une vignette de l'accueil (navigation.MODES).
 On arrête le labo, on recharge : la section et sa vignette disparaissent, le reste marche.
 
@@ -37,7 +38,7 @@ import comptes  # noqa: E402
 import navigation  # noqa: E402
 import passerelle  # noqa: E402
 import ui  # noqa: E402
-from generiques import page_a_venir, page_chapitre  # noqa: E402
+from generiques import page_a_venir, page_cadrage, page_chapitre  # noqa: E402
 
 st.set_page_config(page_title="NutriScope", page_icon="🥗", layout="wide")
 ui.styles()
@@ -77,6 +78,7 @@ def barre_laterale(sante: dict) -> None:
             passerelle.sante.clear()
             passerelle.modules.clear()
             passerelle.labo_chapitres.clear()
+            passerelle.cadrage_sommaire.clear()
             st.rerun()
 
 
@@ -118,6 +120,14 @@ def menu(modules: dict, sante: dict) -> dict:
                                      "RGPD et AI Act : chaque module, ses règles, ses preuves"))
         modes.append(navigation.Mode(projet, "Gestion de projet", "📅",
                                      "PERT, Gantt et Kanban : le projet fait seul, puis en équipe"))
+
+    if sante.get("modules", {}).get("cadrage") == "ok":
+        pages = [st.Page(page_cadrage(s), title=s["titre"], icon=s.get("icone") or "📄", url_path=f"cadrage-{s['id']}")
+                 for s in passerelle.cadrage_sommaire()]
+        if pages:
+            sections["Cadrage du projet"] = pages
+            modes.append(navigation.Mode(pages[0], "Cadrage du projet", "🧭",
+                                         "Besoin, marché, spécification, pilotage : le bloc 1"))
 
     navigation.MODES[:] = modes
     return sections

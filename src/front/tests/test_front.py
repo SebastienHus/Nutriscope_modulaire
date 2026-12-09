@@ -22,7 +22,7 @@ sys.path.insert(0, str(FRONT))
 import passerelle  # noqa: E402
 
 INTERDITS = {"duckdb", "sqlalchemy", "psycopg", "chromadb", "openai", "sklearn", "tensorflow",
-             "gateway", "chat", "rag", "produits", "scanner", "labo", "dossier", "nutriscope"}
+             "gateway", "chat", "rag", "produits", "scanner", "labo", "dossier", "cadrage", "nutriscope"}
 
 
 def test_le_front_n_importe_rien_du_back():
